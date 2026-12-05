@@ -1,4 +1,3 @@
-import { Reveal } from "./Reveal";
 
 const PAINS = [
   {
@@ -49,7 +48,7 @@ export function Problem() {
     <section aria-labelledby="problem-heading" className="border-b border-line bg-surface">
       <div className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
         <div>
-          <Reveal>
+          
             <h2 id="problem-heading" className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink">
               Secrets don&rsquo;t belong in chat.
             </h2>
@@ -58,23 +57,23 @@ export function Problem() {
               update travels through a group chat, the copy drifts, the review
               never happens, and the secret outlives everyone&rsquo;s access.
             </p>
-          </Reveal>
+          
 
           <div className="mt-10">
-            {PAINS.map((pain, i) => (
-              <Reveal key={pain.title} delay={i * 0.05}>
-                <div className="border-t border-line py-5 last:border-b">
+            {PAINS.map((pain) => (
+              
+                <div key={pain.title} className="border-t border-line py-5 last:border-b">
                   <h3 className="font-medium text-ink">{pain.title}</h3>
                   <p className="mt-1 max-w-[54ch] text-[0.9375rem] leading-relaxed text-ink-2">
                     {pain.body}
                   </p>
                 </div>
-              </Reveal>
+              
             ))}
           </div>
         </div>
 
-        <Reveal delay={0.08} y={16}>
+        
           <div className="rounded-lg border border-line bg-surface">
             <div className="flex h-11 items-center gap-2.5 border-b border-line px-4">
               <span className="font-mono text-sm font-medium text-ink">#general</span>
@@ -111,7 +110,7 @@ export function Problem() {
               Every one of these messages is still searchable today.
             </div>
           </div>
-        </Reveal>
+        
       </div>
     </section>
   );

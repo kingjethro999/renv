@@ -163,27 +163,26 @@ export function RepoPreview() {
   };
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-line bg-surface text-left shadow-lift">
-      {/* Window chrome */}
-      <div className="flex items-center gap-3 border-b border-line bg-surface-2/60 px-4 py-3">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#e0655a]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#e8b34b]" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#7fb069]" />
+    <div className="overflow-hidden rounded-lg border border-line bg-surface text-left">
+      {/* Repository header */}
+      <div className="flex h-11 items-center gap-2 border-b border-line px-4">
+        <span className="font-mono text-sm font-medium text-ink">
+          acme<span className="text-ink-3">/</span>backend
         </span>
-        <span className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-ink">
-          acme<span className="text-ink-3"> / </span>backend
-        </span>
-        <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-pine-soft px-2.5 py-1 text-[0.75rem] font-semibold text-pine-strong">
-          <Lock size={11} strokeWidth={2.5} />
+        <span className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 text-[11px] font-medium text-ink-2">
+          <Lock size={10} strokeWidth={2.5} />
           Private
+        </span>
+        <span className="ml-auto hidden items-center gap-1.5 font-mono text-xs text-ink-3 sm:inline-flex">
+          <ShieldCheck size={13} className="text-pine" />
+          encrypted on your device
         </span>
       </div>
 
-      {/* Branch + environment controls */}
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-line px-4 py-3">
+      {/* Branch tabs + environment switch */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-2 sm:px-3">
         <div
-          className="flex max-w-full items-center gap-1 overflow-x-auto"
+          className="flex max-w-full items-center gap-0.5 overflow-x-auto"
           role="tablist"
           aria-label="Branches"
         >
@@ -193,21 +192,26 @@ export function RepoPreview() {
               role="tab"
               aria-selected={i === branchIdx}
               onClick={() => pickBranch(i)}
-              className={`press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[0.8125rem] transition-colors ${
+              className={`relative inline-flex shrink-0 items-center gap-1.5 px-2.5 py-2.5 font-mono text-[0.8125rem] whitespace-nowrap transition-colors ${
                 i === branchIdx
-                  ? "bg-pine text-white"
-                  : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+                  ? "font-semibold text-ink"
+                  : "text-ink-2 hover:text-ink"
               }`}
             >
-              <GitBranch size={13} strokeWidth={2.25} />
+              <GitBranch size={13} strokeWidth={2.25} className="text-ink-3" />
               {b.name}
-              {b.protected && <Lock size={11} strokeWidth={2.5} aria-label="Protected branch" />}
+              {b.protected && (
+                <Lock size={11} strokeWidth={2.5} className="text-ink-3" aria-label="Protected branch" />
+              )}
+              {i === branchIdx && (
+                <span className="absolute right-2 bottom-0 left-2 h-0.5 bg-ink" aria-hidden="true" />
+              )}
             </button>
           ))}
         </div>
 
         <div
-          className="ml-auto flex items-center gap-0.5 rounded-full bg-surface-2 p-1"
+          className="ml-auto flex items-center rounded-md border border-line p-0.5"
           role="tablist"
           aria-label="Environments"
         >
@@ -225,13 +229,13 @@ export function RepoPreview() {
                     : `Production is not available on ${branch.name}`
                 }
                 onClick={() => setEnv(e)}
-                className={`press inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[0.8125rem] font-medium capitalize transition-all sm:px-3 ${
+                className={`press inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium capitalize transition-colors ${
                   e === env
-                    ? "bg-surface text-ink shadow-card"
+                    ? "bg-ink text-white"
                     : "text-ink-2 hover:text-ink"
                 } ${available ? "" : "cursor-not-allowed opacity-40 hover:text-ink-2"}`}
               >
-                {!available && <Lock size={11} strokeWidth={2.5} />}
+                {!available && <Lock size={10} strokeWidth={2.5} />}
                 <span className="hidden sm:inline">{e}</span>
                 <span className="sm:hidden">{e.slice(0, 3)}</span>
               </button>
@@ -254,21 +258,21 @@ export function RepoPreview() {
                 key={f.id}
                 onClick={() => setFile(f.id)}
                 aria-pressed={active}
-                className={`press flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors ${
-                  active ? "bg-pine-soft text-pine-strong" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+                className={`press flex shrink-0 items-center gap-2 rounded-md px-2.5 py-2 text-left transition-colors ${
+                  active ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
                 }`}
               >
-                <Icon size={16} strokeWidth={2} className="shrink-0" />
+                <Icon size={15} strokeWidth={2} className="shrink-0 text-ink-3" />
                 <span className="min-w-0">
                   <span className="block truncate font-mono text-[0.8125rem] font-medium">
                     {f.name}
                   </span>
-                  <span className="block text-[0.75rem] text-ink-3">{f.meta}</span>
+                  <span className="block text-[11px] text-ink-3">{f.meta}</span>
                 </span>
               </button>
             );
           })}
-          <p className="mt-auto hidden px-3 pt-4 text-[0.75rem] leading-relaxed text-ink-3 sm:block">
+          <p className="mt-auto hidden px-2.5 pt-4 text-[11px] leading-relaxed text-ink-3 sm:block">
             Every file is versioned, encrypted, and reviewable.
           </p>
         </aside>
@@ -276,10 +280,10 @@ export function RepoPreview() {
         <AnimatePresence mode="wait">
           <motion.ul
             key={`${branch.name}-${env}-${file}`}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+            exit={{ opacity: 0, y: -2 }}
+            transition={{ type: "spring", bounce: 0, duration: 0.35 }}
             className="divide-y divide-line"
             aria-label={`Values in ${file} for ${env}`}
           >
@@ -290,26 +294,26 @@ export function RepoPreview() {
               return (
                 <li
                   key={row.name}
-                  className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2/50"
+                  className="group flex h-11 items-center gap-3 px-4 transition-colors hover:bg-surface-2/60"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate font-mono text-[0.875rem] font-medium text-ink">
+                      <span className="truncate font-mono text-[0.8125rem] font-medium text-ink">
                         {row.name}
                       </span>
                       {row.secret ? (
                         <ShieldCheck
-                          size={14}
+                          size={13}
                           className="shrink-0 text-pine"
                           aria-label="Encrypted on your device"
                         />
                       ) : (
-                        <span className="shrink-0 text-[0.625rem] font-semibold tracking-[0.08em] text-ink-3 uppercase">
+                        <span className="shrink-0 text-[10px] font-medium tracking-[0.06em] text-ink-3 uppercase">
                           Public
                         </span>
                       )}
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[0.8125rem] text-ink-2">
+                    <span className="mt-0.5 block truncate font-mono text-[0.75rem] text-ink-3">
                       {row.secret ? (
                         <span className="masked">{row.value}</span>
                       ) : isHidden ? (
@@ -327,9 +331,9 @@ export function RepoPreview() {
                         setHiddenPublic((h) => ({ ...h, [key]: !h[key] }))
                       }
                       aria-label={isHidden ? `Reveal ${row.name}` : `Hide ${row.name}`}
-                      className="press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
+                      className="press inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
                     >
-                      {isHidden ? <Eye size={15} /> : <EyeOff size={15} />}
+                      {isHidden ? <Eye size={14} /> : <EyeOff size={14} />}
                     </button>
                   )}
                   <button
@@ -340,12 +344,12 @@ export function RepoPreview() {
                         ? `Copy variable name ${row.name}`
                         : `Copy ${row.name} assignment`
                     }
-                    className="press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-pine"
+                    className="press inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink"
                   >
                     {copied ? (
-                      <Check size={15} strokeWidth={2.5} className="text-pine" />
+                      <Check size={14} strokeWidth={2.5} className="text-pine" />
                     ) : (
-                      <Copy size={15} strokeWidth={2.25} />
+                      <Copy size={14} strokeWidth={2} />
                     )}
                   </button>
                 </li>
@@ -356,17 +360,14 @@ export function RepoPreview() {
       </div>
 
       {/* Latest commit */}
-      <div className="flex items-center gap-2.5 border-t border-line bg-surface-2/50 px-4 py-3 text-[0.8125rem]">
-        <GitCommitHorizontal size={16} className="shrink-0 text-pine" />
+      <div className="flex h-10 items-center gap-2 border-t border-line px-4 text-[0.8125rem]">
+        <GitCommitHorizontal size={14} className="shrink-0 text-pine" />
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{branch.commit}</span>
         <span className="hidden shrink-0 truncate text-ink-3 xl:inline">
           {branch.author} · {branch.when}
         </span>
-        <span className="ml-auto hidden shrink-0 items-center gap-1.5 text-ink-3 sm:inline-flex">
-          <ShieldCheck size={14} className="text-pine" />
-          Encrypted on device
-          <span aria-hidden="true">·</span>
-          Illustrative demo data
+        <span className="ml-auto shrink-0 font-mono text-[11px] text-ink-3">
+          illustrative demo data
         </span>
       </div>
     </div>

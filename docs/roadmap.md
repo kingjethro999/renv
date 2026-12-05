@@ -26,28 +26,24 @@ is the detailed history.
 These are genuinely undecided. The maintainer's answers become product truth
 and update `PRODUCT.md`.
 
-1. **Branch inheritance.** When a branch is created, does it snapshot the
-   parent's configuration (copy-on-write) or inherit live values with
-   per-variable overrides? The matrix model allows either; UX differs.
-2. **CLI implementation language.** Go, Rust, or Node/TypeScript — binary size,
-   signing, and cross-platform installers trade off differently. Installers
-   already exist at the repo root and download release binaries.
-3. **Open-core boundary.** The codebase is MIT. What stays open forever versus
+1. **Open-core boundary.** The codebase is MIT. What stays open forever versus
    hosted-only (sync service, integrations, SSO) needs a public line.
-4. **OAuth-only key unlock.** Users who sign in with GitHub/Google never typed
+2. **OAuth-only key unlock.** Users who sign in with GitHub/Google never typed
    a password. First-unlock flow (passphrase vs passkey vs device key) must be
    decided before onboarding ships.
-5. **Self-hosting scope.** Docker Compose covers the data layer locally. A
+3. **Self-hosting scope.** Docker Compose covers the data layer locally. A
    supported self-host install (single binary + Postgres) is a later phase.
-6. **Custom domain.** Install commands use GitHub raw URLs until a domain is
+4. **Custom domain.** Install commands use GitHub raw URLs until a domain is
    chosen; no placeholder domain is baked into copy.
-7. **Retention defaults.** How long historical secret versions remain
+5. **Retention defaults.** How long historical secret versions remain
    decryptable, and who may grant historical access.
 
 ## Settled
 
 - Everything private; zero-knowledge encryption; hybrid keys; hybrid recovery.
-- Branches × environments matrix with configurable protection.
+- Branches × environments matrix with configurable protection. Branch
+  inheritance is configurable per branch (snapshot default).
+- CLI implemented in Go, distributed as static binaries per platform.
 - IAM-style configurable permissions (allow/deny, scoped, audited).
 - `renv` CLI name; `.renv/` workspace binding; `install.sh` / `install.ps1`.
 - Versioning: every commit +1 step, patch carries at 9, minor at 99.

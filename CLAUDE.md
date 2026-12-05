@@ -112,11 +112,14 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
   TOML, INI, certificates, Docker config). The CLI auto-detects candidates and
   never uploads without user selection.
 - Branches × environments is a matrix. Branch protection is configurable per
-  branch (direct push vs PR + approval). Every accepted change is a commit.
+  branch (direct push vs PR + approval). Branch inheritance is configurable
+  per branch (snapshot default). Every accepted change is a commit.
 - Permissions are IAM-style policies: users, groups, custom policies,
   resource/environment scopes, explicit allow/deny, audit log.
-- The CLI is named `renv`. `renv init` creates a `.renv/` folder binding the
-  workspace to a repository, branch, and environment.
+- The CLI is named `renv` and implemented in Go (static binaries via
+  `install.sh` / `install.ps1` from GitHub Releases). `renv init` creates a
+  `.renv/` folder binding the workspace to a repository, branch, and
+  environment.
 - An agent skill (`skills/renv/`) teaches coding agents how to install and use
   the CLI. It must never grant agents unrestricted secret access.
 

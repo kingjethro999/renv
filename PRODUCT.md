@@ -49,18 +49,20 @@ Netlify, AWS, Docker) come after the core sync loop.
   explicit selection.
 - Branches × environments matrix; configurable branch protection (direct push vs
   PR approval); every accepted change is a commit with history and rollback.
+  Branch inheritance is configurable per branch (snapshot default).
 - Zero-knowledge encryption: user identity keys, organization hierarchy,
   per-repository keys wrapped to authorized devices. Recovery by phrase +
   threshold administrators + trusted devices. No platform master key.
 - IAM-style policies: users, groups, custom policies, environment scopes,
   explicit allow/deny, audit log.
-- CLI named `renv`; canonical installers `install.sh` / `install.ps1` from this
-  repo's GitHub Releases. Agent skill teaches agents to install and use the CLI.
+- CLI named `renv`, implemented in Go; canonical installers `install.sh` /
+  `install.ps1` from this repo's GitHub Releases. Agent skill teaches agents to
+  install and use the CLI.
 - Auth: Firebase email/password, passwordless email link, GitHub, Google.
   Identity is separate from encryption keys (Argon2id password-derived keys).
-- Explicitly undecided: whether branches inherit from a parent branch or start
-  from independent snapshots; CLI implementation language; open-core boundary
-  between the MIT codebase and the hosted service; custom domain.
+- Explicitly undecided: open-core boundary between the MIT codebase and the
+  hosted service; custom domain; retention defaults for historical versions;
+  self-hosting scope.
 
 ## Brand Commitments
 

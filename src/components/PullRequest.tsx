@@ -2,7 +2,6 @@
 
 import { Check, GitPullRequest, RotateCcw } from "lucide-react";
 import { useState } from "react";
-import { Reveal } from "./Reveal";
 
 const POINTS = [
   {
@@ -28,7 +27,7 @@ const CHANGES = [
   },
   {
     badge: "~",
-    badgeClass: "bg-warn-bg text-warn",
+    badgeClass: "bg-ink text-white",
     name: "DATABASE_URL",
     note: "rotated · staging only",
   },
@@ -49,7 +48,7 @@ export function PullRequest() {
     <section aria-labelledby="pr-heading" className="border-b border-line">
       <div className="mx-auto grid w-full max-w-6xl items-start gap-14 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-28">
         <div>
-          <Reveal>
+          
             <h2
               id="pr-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
@@ -62,22 +61,22 @@ export function PullRequest() {
               request — DevOps reviews, approves, and the change lands with a
               history.
             </p>
-          </Reveal>
+          
           <div className="mt-10">
-            {POINTS.map((point, i) => (
-              <Reveal key={point.title} delay={i * 0.05}>
-                <div className="border-t border-line py-5 last:border-b">
+            {POINTS.map((point) => (
+              
+                <div key={point.title} className="border-t border-line py-5 last:border-b">
                   <h3 className="font-medium text-ink">{point.title}</h3>
                   <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-2">
                     {point.body}
                   </p>
                 </div>
-              </Reveal>
+              
             ))}
           </div>
         </div>
 
-        <Reveal delay={0.08} y={16}>
+        
           <div className="rounded-lg border border-line bg-surface">
             <div className="border-b border-line px-4 py-3.5">
               <div className="flex items-center gap-2.5">
@@ -179,7 +178,7 @@ export function PullRequest() {
           <p className="mt-2.5 text-[11px] text-ink-3">
             Illustrative demo. Try approving, then merging.
           </p>
-        </Reveal>
+        
       </div>
     </section>
   );

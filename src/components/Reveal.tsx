@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 /**
  * Entrance reveal that is visible by default.
  *
- * Content always renders in its natural state. When the element first
- * enters the viewport, a one-shot CSS animation (`.reveal-in`) plays the
- * rise-and-fade once. Because the resting state is visible, no-JS,
- * pre-hydration, print, and screenshot captures all show the content.
- * Reduced motion disables the animation in CSS.
+ * Content always renders in its natural state. Before first paint we
+ * measure the element: if it is already in view (the hero), it never
+ * animates. If it starts below the fold, a one-shot CSS animation
+ * (`.reveal-in`) plays the rise-and-fade when it first enters.
+ * No-JS, pre-hydration, print, and captures therefore always show
+ * content. Reduced motion disables the animation in CSS.
  */
 export function Reveal({
   children,
@@ -23,16 +29,19 @@ export function Reveal({
   y?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [entered, setEntered] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) return;
     if (typeof IntersectionObserver === "undefined") return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setEntered(true);
+          el.classList.add("reveal-in");
           observer.disconnect();
         }
       },
@@ -44,15 +53,11 @@ export function Reveal({
 
   const style = {
     "--reveal-y": `${y}px`,
-    animationDelay: entered ? `${delay}s` : undefined,
+    animationDelay: `${delay}s`,
   } as CSSProperties;
 
   return (
-    <div
-      ref={ref}
-      className={`${entered ? "reveal-in " : ""}${className ?? ""}`}
-      style={style}
-    >
+    <div ref={ref} className={className} style={style}>
       {children}
     </div>
   );

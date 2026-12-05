@@ -411,7 +411,7 @@ void main() {
 `;
 
 const WAVES_COLORS = new Float32Array([
-  0.04, 0.04, 0.04, 0.09, 0.3, 0.19, 0.58, 0.59, 0.57, 0.96, 0.96, 0.95, 0, 0,
+  0.16, 0.16, 0.16, 0.62, 0.68, 0.63, 0.93, 0.94, 0.92, 0.98, 0.98, 0.97, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]);
 
@@ -513,7 +513,7 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
     const uCursorLoc = gl.getUniformLocation(program, "u_cursor");
 
     if (uColorsLoc) gl.uniform3fv(uColorsLoc, WAVES_COLORS);
-    if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.34, 0.84, 0.01);
+    if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.22, 0.84, 0.01);
     if (uSurfaceLoc) gl.uniform4f(uSurfaceLoc, 1.73, 1.08, 0.07, 2.0);
     if (uFinishLoc) gl.uniform4f(uFinishLoc, 0.0, 0.0, 0.06, 0.14);
     if (uTransformLoc) gl.uniform4f(uTransformLoc, 4984.0, 3.37, 0.4, 1.0);
@@ -878,22 +878,27 @@ const TypewriterStreamText: React.FC<TypewriterStreamTextProps> = ({
       return;
     }
 
-    let intervalId: ReturnType<typeof setInterval> | null = null;
-    const startTimeout = setTimeout(() => {
-      let idx = 0;
-      intervalId = setInterval(() => {
-        idx += 1;
-        setVisibleCount(idx);
-        if (idx >= text.length) {
-          if (intervalId) clearInterval(intervalId);
-          setIsTypingDone(true);
-        }
-      }, charSpeedMs);
-    }, startDelayMs);
+    // rAF-driven typing (robust where timer-based intervals get starved
+    // under heavy paint, e.g. alongside the WebGL shader loop).
+    let rafId = 0;
+    const start = performance.now() + startDelayMs;
+    const loop = (now: number) => {
+      const elapsed = now - start;
+      const count = Math.max(
+        0,
+        Math.min(text.length, Math.floor(elapsed / charSpeedMs))
+      );
+      setVisibleCount(count);
+      if (count >= text.length) {
+        setIsTypingDone(true);
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
 
     return () => {
-      clearTimeout(startTimeout);
-      if (intervalId) clearInterval(intervalId);
+      cancelAnimationFrame(rafId);
     };
   }, [text, startDelayMs, charSpeedMs, reduceMotion]);
 
@@ -1421,7 +1426,7 @@ export const UnlimitedDesignHero = forwardRef<
                 delay={0.26}
                 stagger={0.03}
                 reduceMotion={shouldReduceMotion}
-                className="text-[54px] leading-[1.05] text-[#595959] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
+                className="text-[54px] leading-[1.05] text-[#4a4a4a] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
               />
             </span>
 
@@ -1433,7 +1438,7 @@ export const UnlimitedDesignHero = forwardRef<
                 delay={0.34}
                 stagger={0.02}
                 reduceMotion={shouldReduceMotion}
-                className="text-[54px] leading-[1.05] text-[#626262] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
+                className="text-[54px] leading-[1.05] text-[#525252] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
               />
 
               {/* PILL 2: Dark Infinite Integration Logo Marquee — Frame-In Spring Pop */}

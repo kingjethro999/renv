@@ -2,7 +2,6 @@
 
 import { Lock } from "lucide-react";
 import { useState } from "react";
-import { Reveal } from "./Reveal";
 
 type EnvName = "development" | "staging" | "production";
 
@@ -59,7 +58,7 @@ export function Environments() {
     >
       <div className="mx-auto grid w-full max-w-6xl items-start gap-14 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-28">
         <div>
-          <Reveal>
+          
             <h2
               id="environments-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
@@ -72,22 +71,22 @@ export function Environments() {
               Renv keeps the whole matrix in one repository — pick a cell to
               inspect it.
             </p>
-          </Reveal>
+          
           <div className="mt-10">
-            {POINTS.map((point, i) => (
-              <Reveal key={point.title} delay={i * 0.05}>
-                <div className="border-t border-line py-5 last:border-b">
+            {POINTS.map((point) => (
+              
+                <div key={point.title} className="border-t border-line py-5 last:border-b">
                   <h3 className="font-medium text-ink">{point.title}</h3>
                   <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-2">
                     {point.body}
                   </p>
                 </div>
-              </Reveal>
+              
             ))}
           </div>
         </div>
 
-        <Reveal delay={0.08} y={16}>
+        
           <div className="rounded-lg border border-line bg-surface p-4 sm:p-5">
             <p className="mb-4 font-mono text-xs text-ink-3">
               acme/backend — configuration matrix
@@ -196,7 +195,7 @@ export function Environments() {
               opened by accident.
             </p>
           </div>
-        </Reveal>
+        
       </div>
     </section>
   );

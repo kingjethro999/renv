@@ -1,0 +1,7 @@
+{
+  "repository": "kingjethro999/renv",
+  "branch": "main",
+  "environment": "development",
+  "files": [".env"],
+  "note": "Dogfooded binding for the renv repository itself. No secret values are stored in this folder."
+}

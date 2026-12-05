@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T13:09:22Z",
+  "title": "Design System: Renv",
+  "extensions": {
+    "colorMeta": {
+      "canvas":        { "role": "neutral", "displayName": "Canvas", "canonical": "#fafafa", "tonalRamp": ["#09090b", "#27272a", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5", "#fafafa"] },
+      "surface":       { "role": "neutral", "displayName": "Pure Surface", "canonical": "#ffffff", "tonalRamp": ["#09090b", "#27272a", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5", "#ffffff"] },
+      "surface-2":     { "role": "neutral", "displayName": "Mist Surface", "canonical": "#f4f4f5", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5"] },
+      "line":          { "role": "neutral", "displayName": "Hairline", "canonical": "#e4e4e7", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7"] },
+      "line-strong":   { "role": "neutral", "displayName": "Strong Hairline", "canonical": "#d4d4d8", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"] },
+      "ink":           { "role": "neutral", "displayName": "Engine Ink", "canonical": "#09090b", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"] },
+      "ink-2":         { "role": "neutral", "displayName": "Secondary Ink", "canonical": "#3f3f46", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"] },
+      "ink-3":         { "role": "neutral", "displayName": "Muted Ink", "canonical": "#71717a", "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"] },
+      "pine":          { "role": "primary", "displayName": "Encryption Pine", "canonical": "#0e5b3a", "tonalRamp": ["#04231a", "#0a4529", "#0e5b3a", "#145c40", "#1d7352", "#2f8a68", "#6baf97", "#ecfdf5"] },
+      "pine-strong":   { "role": "primary", "displayName": "Deep Pine", "canonical": "#0a4529", "tonalRamp": ["#02150e", "#04231a", "#0a4529", "#0e5b3a", "#145c40", "#1d7352", "#2f8a68", "#6baf97"] },
+      "pine-soft":     { "role": "primary", "displayName": "Pine Wash", "canonical": "#ecfdf5", "tonalRamp": ["#0a4529", "#0e5b3a", "#145c40", "#1d7352", "#2f8a68", "#6baf97", "#a7d8c5", "#ecfdf5"] },
+      "warn":          { "role": "neutral", "displayName": "Amber Caution", "canonical": "#92400e", "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fef3c7"] },
+      "warn-bg":       { "role": "neutral", "displayName": "Caution Wash", "canonical": "#fef3c7", "tonalRamp": ["#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d", "#fde68a", "#fef3c7"] },
+      "danger":        { "role": "neutral", "displayName": "Signal Red", "canonical": "#dc2626", "tonalRamp": ["#450a0a", "#991b1b", "#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fecaca", "#fef2f2"] },
+      "danger-bg":     { "role": "neutral", "displayName": "Danger Wash", "canonical": "#fef2f2", "tonalRamp": ["#dc2626", "#ef4444", "#f87171", "#fca5a5", "#fecaca", "#fee2e2", "#fef2f2", "#ffffff"] },
+      "night":         { "role": "neutral", "displayName": "Terminal Night", "canonical": "#0a0a0a", "tonalRamp": ["#000000", "#0a0a0a", "#111111", "#1a1a1a", "#262626", "#404040", "#737373", "#a1a1aa"] },
+      "night-surface": { "role": "neutral", "displayName": "Terminal Panel", "canonical": "#111111", "tonalRamp": ["#000000", "#0a0a0a", "#111111", "#1a1a1a", "#262626", "#404040", "#737373", "#a1a1aa"] },
+      "night-surface-2": { "role": "neutral", "displayName": "Terminal Raised", "canonical": "#1a1a1a", "tonalRamp": ["#000000", "#0a0a0a", "#111111", "#1a1a1a", "#262626", "#404040", "#737373", "#a1a1aa"] },
+      "night-line":    { "role": "neutral", "displayName": "Night Hairline", "canonical": "#262626", "tonalRamp": ["#000000", "#0a0a0a", "#111111", "#1a1a1a", "#262626", "#404040", "#737373", "#a1a1aa"] },
+      "night-ink":     { "role": "neutral", "displayName": "Night Ink", "canonical": "#fafafa", "tonalRamp": ["#0a0a0a", "#262626", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5", "#fafafa"] },
+      "night-ink-2":   { "role": "neutral", "displayName": "Night Muted Ink", "canonical": "#a1a1aa", "tonalRamp": ["#0a0a0a", "#1a1a1a", "#262626", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#fafafa"] },
+      "mint":          { "role": "primary", "displayName": "Terminal Mint", "canonical": "#34d399", "tonalRamp": ["#022c22", "#065f46", "#059669", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#ecfdf5"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline and footer closer only; tight tracking, balanced wrap." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles via the .title treatment." },
+      "title": { "displayName": "Title", "purpose": "FAQ heading only; the system's single bold display setting." },
+      "body": { "displayName": "Body", "purpose": "Base prose at 1rem/1.6; ledes run larger with pretty wrapping and capped line length." },
+      "label": { "displayName": "Label", "purpose": "Uppercase 11px table headers, footer column titles, and status tags." },
+      "mono": { "displayName": "Mono", "purpose": "All evidentiary text: variable names, commands, paths, counts; tabular numerals where values align." }
+    },
+    "shadows": [
+      { "name": "card", "value": "none", "purpose": "Borderless-by-design resting state for cards and product windows (--shadow-card)." },
+      { "name": "lift", "value": "none", "purpose": "Hover elevation is intentionally absent (--shadow-lift); state is shown by fill and border changes." },
+      { "name": "pop", "value": "0 8px 30px rgb(0 0 0 / 0.18)", "purpose": "Defined (--shadow-pop) but applied by no shipped component; reserved for a future overlay." },
+      { "name": "deny-inset-ring", "value": "inset 0 0 0 1px #09090b", "purpose": "The one shipped shadow: simulates a border on the selected deny segment in the Access policy table." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrance reveal easing (--ease-out-expo)." },
+      { "name": "ease-enter", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "Press feedback easing (--ease-enter)." },
+      { "name": "press", "value": "transform 120ms cubic-bezier(0.32, 0.72, 0, 1); :active scale(0.98)", "purpose": "Pointer-down feedback on every actionable control (.press)." },
+      { "name": "reveal-in", "value": "animation: reveal-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; from opacity 0 / translateY(var(--reveal-y, 16px))", "purpose": "Hero-only one-shot entrance; resting state is fully visible and reduced-motion disables it." },
+      { "name": "nav-panel-spring", "value": "spring, bounce 0, duration 0.4s (motion/react)", "purpose": "Mobile navigation panel height/opacity transition (Nav)." },
+      { "name": "list-crossfade", "value": "spring, bounce 0, duration 0.35s; 4px rise (motion/react)", "purpose": "RepoPreview variable-list state changes." },
+      { "name": "faq-chevron", "value": "transform 300ms; rotate 180deg when open", "purpose": "FAQ disclosure affordance rotation." },
+      { "name": "reduced-motion", "value": "@media (prefers-reduced-motion: reduce): smooth scroll off; reveal animation none; all animation/transition durations forced to 0.01ms, iteration count 1", "purpose": "Global reduced-motion contract in globals.css." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled primary action (hero and nav scales); hover is opacity only.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Create your first repository</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; background: #09090b; color: #ffffff; font-family: Geist, ui-sans-system, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1.4; padding: 10px 20px; border: none; border-radius: 6px; text-decoration: none; cursor: pointer; transition: opacity 150ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-primary:hover { opacity: 0.85; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #09090b; outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White surface button with a strong hairline border; hover darkens the border to ink.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Read the security model</a>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; background: #ffffff; color: #09090b; font-family: Geist, ui-sans-system, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1.4; padding: 10px 20px; border: 1px solid #d4d4d8; border-radius: 6px; text-decoration: none; cursor: pointer; transition: border-color 150ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-secondary:hover { border-color: #09090b; } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid #09090b; outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Primary Button on Dark",
+      "kind": "button",
+      "refersTo": "button-on-dark",
+      "description": "White-filled call to action inside the night footer; the paired ghost variant uses a night-line border instead.",
+      "html": "<a class=\"ds-btn-ondark\" href=\"#\">Get started</a>",
+      "css": ".ds-btn-ondark { display: inline-flex; align-items: center; justify-content: center; background: #ffffff; color: #09090b; font-family: Geist, ui-sans-system, system-ui, sans-serif; font-size: 14px; font-weight: 500; line-height: 1.4; padding: 10px 20px; border: none; border-radius: 6px; text-decoration: none; cursor: pointer; transition: opacity 150ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-ondark:hover { opacity: 0.85; } .ds-btn-ondark:active { transform: scale(0.98); } .ds-btn-ondark:focus-visible { outline: 2px solid #fafafa; outline-offset: 3px; border-radius: 4px; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "button-primary",
+      "description": "Sticky solid bar: logo, mono-free text links, GitHub icon button, Sign in, and a compact ink primary. Links hide below 1024px.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-logo\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" rx=\"6\" fill=\"#09090b\"/><g fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M11 10.4v11.2\"/><path d=\"M11 16c3.6 0 8-1.9 8-5.4\"/></g><circle cx=\"11\" cy=\"8\" r=\"2.5\" fill=\"#ffffff\"/><circle cx=\"11\" cy=\"24\" r=\"2.5\" fill=\"#ffffff\"/><circle cx=\"19\" cy=\"8\" r=\"2.5\" fill=\"#ffffff\"/></svg><span class=\"ds-nav-word\">renv</span></span><nav class=\"ds-nav-links\"><a href=\"#\">Product</a><a href=\"#\">Workflow</a><a href=\"#\">Environments</a><a href=\"#\">Security</a><a href=\"#\">CLI</a></nav><span class=\"ds-nav-actions\"><a class=\"ds-nav-signin\" href=\"#\">Sign in</a><a class=\"ds-btn-nav\" href=\"#\">Get started</a></span></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; padding: 0 24px; background: #ffffff; border-bottom: 1px solid #e4e4e7; font-family: Geist, ui-sans-system, system-ui, sans-serif; } .ds-nav-logo { display: inline-flex; align-items: center; gap: 8px; } .ds-nav-word { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: #09090b; } .ds-nav-links { display: flex; align-items: center; gap: 2px; } .ds-nav-links a { padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: #3f3f46; text-decoration: none; transition: background 150ms ease, color 150ms ease; } .ds-nav-links a:hover { background: #f4f4f5; color: #09090b; } .ds-nav-links a:focus-visible, .ds-nav-signin:focus-visible, .ds-btn-nav:focus-visible { outline: 2px solid #09090b; outline-offset: 3px; border-radius: 4px; } .ds-nav-actions { display: flex; align-items: center; gap: 6px; } .ds-nav-signin { padding: 6px 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: #3f3f46; text-decoration: none; transition: color 150ms ease; } .ds-nav-signin:hover { color: #09090b; } .ds-btn-nav { display: inline-flex; align-items: center; background: #09090b; color: #ffffff; font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 6px; text-decoration: none; transition: opacity 150ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-btn-nav:hover { opacity: 0.85; } .ds-btn-nav:active { transform: scale(0.98); } @media (max-width: 1023px) { .ds-nav-links { display: none; } }"
+    },
+    {
+      "name": "Copy Command",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Hairline command block with a 32px copy button; success swaps to a pine check. Dark variant uses night-surface with mint accents.",
+      "html": "<div class=\"ds-copy\"><code class=\"ds-copy-code\">curl -fsSL https://raw.githubusercontent.com/kingjethro999/renv/main/install.sh | sh</code><button type=\"button\" class=\"ds-copy-btn\" aria-label=\"Copy command\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></svg></button></div>",
+      "css": ".ds-copy { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 6px; font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; } .ds-copy-code { flex: 1; min-width: 0; font-size: 13px; color: #09090b; white-space: nowrap; overflow-x: auto; } .ds-copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; background: transparent; border: none; border-radius: 6px; color: #71717a; cursor: pointer; transition: background 150ms ease, color 150ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-copy-btn:hover { background: #f4f4f5; color: #09090b; } .ds-copy-btn:active { transform: scale(0.98); } .ds-copy-btn:focus-visible { outline: 2px solid #09090b; outline-offset: 3px; border-radius: 4px; } .ds-copy-btn-done { color: #0e5b3a; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-control",
+      "description": "Environment/installer/policy switch: hairline shell, ink-filled active segment, locked segments at 40% opacity.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\" aria-label=\"Environments\"><button type=\"button\" class=\"ds-seg-btn\">development</button><button type=\"button\" class=\"ds-seg-btn\" aria-selected=\"true\">staging</button><button type=\"button\" class=\"ds-seg-btn ds-seg-active\" aria-selected=\"false\">production</button></div>",
+      "css": ".ds-seg { display: inline-flex; align-items: center; gap: 2px; padding: 2px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 6px; font-family: Geist, ui-sans-system, system-ui, sans-serif; } .ds-seg-btn { padding: 4px 10px; background: transparent; border: none; border-radius: 4px; font-size: 12px; font-weight: 500; color: #3f3f46; cursor: pointer; transition: background 150ms ease, color 150ms ease, transform 120ms cubic-bezier(0.32, 0.72, 0, 1); } .ds-seg-btn:hover { color: #09090b; } .ds-seg-btn:active { transform: scale(0.98); } .ds-seg-btn:focus-visible { outline: 2px solid #09090b; outline-offset: 3px; } .ds-seg-active, .ds-seg-active:hover { background: #09090b; color: #ffffff; } .ds-seg-locked { opacity: 0.4; cursor: not-allowed; }"
+    },
+    {
+      "name": "Product Window",
+      "kind": "card",
+      "refersTo": "product-window",
+      "description": "Signature RepoPreview window: flush header, mono branch tabs with ink underline, divide-y masked variable rows, commit footer.",
+      "html": "<div class=\"ds-window\"><div class=\"ds-window-head\"><span class=\"ds-window-title\">acme<span class=\"ds-window-slash\">/</span>backend</span><span class=\"ds-chip\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>Private</span><span class=\"ds-window-note\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0e5b3a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg>encrypted on your device</span></div><ul class=\"ds-window-rows\"><li class=\"ds-window-row\"><span class=\"ds-var-name\">DATABASE_URL</span><span class=\"ds-var-val ds-masked\">postgres://…@db.prod.internal:5432/app</span></li><li class=\"ds-window-row\"><span class=\"ds-var-name\">PORT</span><span class=\"ds-var-val\">443</span></li></ul><div class=\"ds-window-foot\"><span>Rotate database credentials</span><span class=\"ds-window-demo\">illustrative demo data</span></div></div>",
+      "css": ".ds-window { overflow: hidden; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 8px; font-family: Geist, ui-sans-system, system-ui, sans-serif; color: #09090b; } .ds-window-head { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-bottom: 1px solid #e4e4e7; } .ds-window-title { font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; font-size: 14px; font-weight: 500; } .ds-window-slash { color: #71717a; } .ds-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid #e4e4e7; border-radius: 4px; font-size: 11px; font-weight: 500; color: #3f3f46; } .ds-window-note { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; font-size: 12px; color: #71717a; } .ds-window-rows { list-style: none; margin: 0; padding: 0; } .ds-window-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 44px; padding: 0 16px; border-bottom: 1px solid #e4e4e7; transition: background 150ms ease; } .ds-window-row:hover { background: #f4f4f5; } .ds-var-name { font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; font-size: 13px; font-weight: 500; } .ds-var-val { font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; font-size: 12px; color: #71717a; } .ds-masked { letter-spacing: 0.08em; user-select: none; } .ds-window-foot { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; font-size: 13px; font-weight: 500; } .ds-window-demo { margin-left: auto; font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; font-size: 11px; font-weight: 400; color: #71717a; }"
+    },
+    {
+      "name": "Private Chip",
+      "kind": "chip",
+      "refersTo": "chip-private",
+      "description": "11px hairline badge used for Private, Protected, custom policy, and Illustrative tags.",
+      "html": "<span class=\"ds-chip-lg\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>Private</span>",
+      "css": ".ds-chip-lg { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 4px; font-family: Geist, ui-sans-system, system-ui, sans-serif; font-size: 11px; font-weight: 500; line-height: 1.4; color: #3f3f46; } .ds-chip-strong { border-color: #d4d4d8; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; }"
+    },
+    {
+      "name": "Terminal Window",
+      "kind": "custom",
+      "refersTo": "terminal-window",
+      "description": "Dark CLI frame: night fill, night-line rules, mint prompt glyphs; reserved for literal terminals and the footer.",
+      "html": "<div class=\"ds-term\"><div class=\"ds-term-head\"><span class=\"ds-term-dots\"><span class=\"ds-dot\"></span><span class=\"ds-dot\"></span><span class=\"ds-dot ds-dot-mint\"></span></span><span class=\"ds-term-path\">~/projects/backend</span><span class=\"ds-term-tag\">.renv bound</span></div><div class=\"ds-term-body\"><p><span class=\"ds-prompt\">$ </span><span class=\"ds-cmd\">renv pull</span></p><p class=\"ds-out\"><span class=\"ds-arrow\">→ </span>acme/backend · main · production — 12 variables decrypted on this device</p></div></div>",
+      "css": ".ds-term { overflow: hidden; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; } .ds-term-head { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-bottom: 1px solid #262626; } .ds-term-dots { display: flex; gap: 6px; } .ds-dot { width: 10px; height: 10px; border-radius: 9999px; background: #262626; } .ds-dot-mint { background: #34d399; } .ds-term-path { font-size: 12px; color: #a1a1aa; } .ds-term-tag { margin-left: auto; padding: 2px 6px; border: 1px solid #262626; border-radius: 4px; font-size: 11px; color: #a1a1aa; } .ds-term-body { padding: 20px 16px; font-size: 13px; line-height: 1.625; } .ds-term-body p { margin: 0; } .ds-prompt { color: #34d399; } .ds-cmd { color: #fafafa; } .ds-out { margin-top: 2px; padding-left: 20px; color: #a1a1aa; } .ds-arrow { color: #34d399; opacity: 0.7; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hairline Ledger",
+    "overview": "Renv reads as a ledger ruled in hairlines: near-white paper, near-black ink, and 1px zinc rules that separate every section, row, and window. Verse is set large and tight in Geist; evidence is set small and dense in Geist Mono inside flat product windows. The page makes its argument by showing a working repository — branch tabs, an environment switch, masked variables, a commit line — rather than by decorating a claim.\n\nThe register is the OpenRouter/GitHub developer surface: monochrome, factual, and unsentimental. There is no gradient, no illustration, no tinted-card template, and no shadow doing decorative work. Colour means something or it does not appear: pine marks encryption and completed actions, mint appears only on dark terminal surfaces, and black ink carries selection and primary actions. Restraint is the brand — private by default, encrypted always, and visually quiet enough that the product window is the loudest thing on the page.",
+    "keyCharacteristics": [
+      "Monochrome zinc neutrals on a near-white canvas; hairline borders are the only structural ornament.",
+      "One semantic accent family used sparingly: pine (#0e5b3a) for encryption and success markers, mint (#34d399) only inside dark terminals.",
+      "Geist for display and body, Geist Mono for every variable, command, and file name; tabular numerals wherever numbers align.",
+      "Flat, dense product windows with flush headers and divided rows; no decorative shadows at rest.",
+      "Black (#0a0a0a) reserved for real terminal surfaces, the agent prompt panel, and the footer.",
+      "Motion is evidence-paced: a one-shot hero entrance and a 120ms press response; prefers-reduced-motion disables both.",
+      "Zero emojis. Lucide icons only, plus sourced transparent brand SVGs."
+    ],
+    "rules": [
+      { "name": "The One-Accent Rule", "body": "Pine appears only where encryption or a completed action is being asserted — never as decoration, hover flavour, or a second brand colour, and never on more than a marker at a time.", "section": "colors" },
+      { "name": "The Black-Is-Product Rule", "body": "Night surfaces are reserved for literal terminals, the agent prompt, and the footer. Marketing sections stay on canvas and surface.", "section": "colors" },
+      { "name": "The Tight-Display Rule", "body": "Display and title type are always tracked tight (−0.04em / −0.03em) and balanced; looseness would read as marketing voice, which this system refuses.", "section": "typography" },
+      { "name": "The Mono-Is-Evidence Rule", "body": "If a string could be typed into a terminal, it is set in Geist Mono. Prose never borrows the mono voice.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest and stay flat on hover. State is shown by fill and hairline changes — surface-2 hover, a stronger border, an ink fill — never by elevation. The single exception is an inset 1px ring on the selected \"deny\" segment in the Access policy table, which simulates a border inside a segmented control.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do set the page on canvas (#fafafa) with surface (#ffffff) windows ruled by 1px hairlines (#e4e4e7); alternate section bands to separate.",
+      "Do spend pine (#0e5b3a) only on encryption/success markers — shields, copied checks, the merged state, the commit glyph — and pine wash (#ecfdf5) only for the added-change badge.",
+      "Do reserve night (#0a0a0a) for literal terminals, the agent prompt panel, and the footer; keep mint (#34d399) on dark surfaces only.",
+      "Do set every variable, command, path, and count in Geist Mono, with tabular numerals where values align; keep display type tight (−0.04em).",
+      "Do use 8px corners for windows, 6px for controls, 4px for badges, and hairlines — not shadows — for all depth.",
+      "Do mask secret values with real dots (.masked); never render a value, and label demo data \"illustrative\" in the window chrome.",
+      "Do keep entrance motion hero-only via Reveal, add .press to pointer targets, and honour prefers-reduced-motion and prefers-contrast: more.",
+      "Do source brand marks as transparent SVGs (provenance in public/integrations/SOURCES.md) and use Lucide for all UI icons."
+    ],
+    "donts": [
+      "Don't add decorative shadows, gradients, glass/blur bars, or tinted card fills — the card/lift shadows are defined as none on purpose.",
+      "Don't use pine or mint decoratively, as hover flavour, or on more than a marker at a time; don't introduce a second light-surface accent.",
+      "Don't put dark night surfaces behind marketing prose, or light surfaces inside terminal frames.",
+      "Don't use emojis anywhere, invent customers/metrics/pricing, or round corners fully except terminal dots.",
+      "Don't animate below-the-fold sections on scroll, animate layout properties, or leave content hidden before animation — resting state is always visible.",
+      "Don't reach for amber (#92400e) or danger (#dc2626) decoration; those tokens are defined but reserved for genuine warning/danger states."
+    ]
+  }
+}

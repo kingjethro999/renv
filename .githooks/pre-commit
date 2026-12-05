@@ -1,0 +1,7 @@
+#!/bin/sh
+# Renv's version bump. Every commit increments VERSION by one step and stages
+# the mirrors. See scripts/version_bump.py and CLAUDE.md.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+exec python3 "$root/scripts/version_bump.py"

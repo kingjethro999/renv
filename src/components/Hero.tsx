@@ -20,7 +20,7 @@ export function Hero() {
       headlineBottomRight="variables."
       subtitleLine1="Stop pasting production secrets into chat."
       subtitleLine2="Versioned, reviewed, encrypted on your device."
-      ctaText="Create your first repository"
+      ctaText="Create repository"
       trustedText="Zero-knowledge by architecture"
       onCtaClick={() => router.push("/login")}
     />

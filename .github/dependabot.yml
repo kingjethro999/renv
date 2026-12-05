@@ -8,6 +8,11 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    ignore:
+      # typescript-eslint (via eslint-config-next) does not support TS 7 yet;
+      # major updates resume when it does. See CLAUDE.md known tradeoffs.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import pkg from "../../package.json";
 import { LogoMark } from "./Logo";
-import { Reveal } from "./Reveal";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -54,7 +53,7 @@ export function Footer() {
   return (
     <footer className="bg-night text-night-ink">
       <div className="mx-auto w-full max-w-6xl px-4 pt-20 pb-10 sm:px-6">
-        <Reveal>
+        
           <div className="max-w-2xl">
             <h2 className="display text-[clamp(2rem,4.4vw,3.25rem)] font-semibold">
               Your next deploy shouldn&rsquo;t need a group chat.
@@ -88,7 +87,7 @@ export function Footer() {
               </a>
             </div>
           </div>
-        </Reveal>
+        
 
         <div className="mt-20 grid gap-12 border-t border-night-line pt-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>

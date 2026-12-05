@@ -411,8 +411,8 @@ void main() {
 `;
 
 const WAVES_COLORS = new Float32Array([
-  0.035, 0.035, 0.035, 0.055, 0.357, 0.227, 0.62, 0.64, 0.65, 0.965, 0.965,
-  0.96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0.04, 0.04, 0.04, 0.09, 0.3, 0.19, 0.58, 0.59, 0.57, 0.96, 0.96, 0.95, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]);
 
 interface WavesShaderBackgroundProps {
@@ -513,7 +513,7 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
     const uCursorLoc = gl.getUniformLocation(program, "u_cursor");
 
     if (uColorsLoc) gl.uniform3fv(uColorsLoc, WAVES_COLORS);
-    if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.49, 0.84, 0.01);
+    if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.34, 0.84, 0.01);
     if (uSurfaceLoc) gl.uniform4f(uSurfaceLoc, 1.73, 1.08, 0.07, 2.0);
     if (uFinishLoc) gl.uniform4f(uFinishLoc, 0.0, 0.0, 0.06, 0.14);
     if (uTransformLoc) gl.uniform4f(uTransformLoc, 4984.0, 3.37, 0.4, 1.0);
@@ -897,13 +897,16 @@ const TypewriterStreamText: React.FC<TypewriterStreamTextProps> = ({
     };
   }, [text, startDelayMs, charSpeedMs, reduceMotion]);
 
-  const typedSlice = text.slice(0, visibleCount);
-  const untypedSlice = text.slice(visibleCount);
+  // When reduced motion flips on after mount, show the full text instead
+  // of a permanently empty (still-typing) slice.
+  const effectiveCount = reduceMotion ? text.length : visibleCount;
+  const typedSlice = text.slice(0, effectiveCount);
+  const untypedSlice = text.slice(effectiveCount);
 
   return (
     <span className={cn("relative inline-block", className)} aria-label={text}>
       <span aria-hidden="true">{typedSlice}</span>
-      {showCursorWhileTyping && !isTypingDone && (
+      {showCursorWhileTyping && !reduceMotion && !isTypingDone && (
         <span
           aria-hidden="true"
           className="ml-[1px] inline-block h-[0.88em] w-[1.5px] translate-y-[1.5px] bg-pine align-baseline"
@@ -1418,7 +1421,7 @@ export const UnlimitedDesignHero = forwardRef<
                 delay={0.26}
                 stagger={0.03}
                 reduceMotion={shouldReduceMotion}
-                className="text-[54px] leading-[1.05] text-[#707070] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
+                className="text-[54px] leading-[1.05] text-[#595959] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
               />
             </span>
 
@@ -1430,7 +1433,7 @@ export const UnlimitedDesignHero = forwardRef<
                 delay={0.34}
                 stagger={0.02}
                 reduceMotion={shouldReduceMotion}
-                className="text-[54px] leading-[1.05] text-[#747474] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
+                className="text-[54px] leading-[1.05] text-[#626262] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
               />
 
               {/* PILL 2: Dark Infinite Integration Logo Marquee — Frame-In Spring Pop */}

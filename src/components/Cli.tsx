@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CopyCommand } from "./CopyCommand";
-import { Reveal } from "./Reveal";
 
 const INSTALLERS = {
   sh: {
@@ -54,7 +53,7 @@ export function Cli() {
       className="border-b border-line bg-surface"
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-        <Reveal>
+        
           <h2
             id="cli-heading"
             className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
@@ -67,10 +66,10 @@ export function Cli() {
             injects values into running processes — no plaintext files, no
             chat threads.
           </p>
-        </Reveal>
+        
 
         <div className="mt-12 grid gap-5 lg:grid-cols-[1fr_1.15fr]">
-          <Reveal>
+          
             <div className="h-full rounded-lg border border-line bg-surface p-5">
               <div
                 className="inline-flex rounded-md border border-line p-0.5"
@@ -113,9 +112,9 @@ export function Cli() {
                 </li>
               </ul>
             </div>
-          </Reveal>
+          
 
-          <Reveal delay={0.06}>
+          
             <div className="h-full overflow-hidden rounded-lg border border-night-line bg-night">
               <div className="flex h-10 items-center gap-2.5 border-b border-night-line px-4">
                 <span className="flex gap-1.5" aria-hidden="true">
@@ -145,10 +144,10 @@ export function Cli() {
                 ))}
               </div>
             </div>
-          </Reveal>
+          
         </div>
 
-        <Reveal delay={0.05}>
+        
           <ul className="mt-8 flex flex-wrap gap-1.5" aria-label="renv commands">
             {COMMANDS.map((cmd) => (
               <li
@@ -159,7 +158,7 @@ export function Cli() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        
       </div>
     </section>
   );

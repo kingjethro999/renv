@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import pkg from "../../package.json";
 import { LogoMark } from "./Logo";
 import { Reveal } from "./Reveal";
@@ -78,7 +79,7 @@ export function Footer() {
                 rel="noreferrer"
                 className="press inline-flex items-center gap-2 rounded-full border border-night-line px-6 py-3.5 font-semibold text-night-ink transition-colors hover:border-mint/60 hover:text-mint"
               >
-                <img
+                <Image
                   src="/integrations/github.svg"
                   alt=""
                   width="17"

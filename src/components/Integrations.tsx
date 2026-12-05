@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Reveal } from "./Reveal";
 
 const TARGETS = [
@@ -33,7 +34,7 @@ export function Integrations() {
             <li key={target.file}>
               <Reveal delay={i * 0.06}>
                 <div className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-line bg-surface px-4 py-7 shadow-card transition-transform duration-300 hover:-translate-y-0.5">
-                  <img
+                  <Image
                     src={`/integrations/${target.file}.svg`}
                     alt=""
                     width="32"

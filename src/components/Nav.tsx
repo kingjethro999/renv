@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Menu, X } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { Logo } from "./Logo";
 
@@ -43,7 +44,7 @@ export function Nav() {
             aria-label="Renv on GitHub"
             className="press inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
           >
-            <img src="/integrations/github.svg" alt="" width="20" height="20" />
+            <Image src="/integrations/github.svg" alt="" width="20" height="20" />
           </a>
           <a
             href="/login"

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Reveal } from "./Reveal";
 
 const POINTS = [
   {
@@ -48,7 +47,7 @@ export function Access() {
     <section aria-labelledby="access-heading" className="border-b border-line bg-surface">
       <div className="mx-auto grid w-full max-w-6xl items-start gap-14 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-28">
         <div>
-          <Reveal>
+          
             <h2
               id="access-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
@@ -60,22 +59,22 @@ export function Access() {
               pull requests, yet be denied from decrypting production or
               approving merges. Policies say so; wrapped keys make it true.
             </p>
-          </Reveal>
+          
           <div className="mt-10">
-            {POINTS.map((point, i) => (
-              <Reveal key={point.title} delay={i * 0.05}>
-                <div className="border-t border-line py-5 last:border-b">
+            {POINTS.map((point) => (
+              
+                <div key={point.title} className="border-t border-line py-5 last:border-b">
                   <h3 className="font-medium text-ink">{point.title}</h3>
                   <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-2">
                     {point.body}
                   </p>
                 </div>
-              </Reveal>
+              
             ))}
           </div>
         </div>
 
-        <Reveal delay={0.08} y={16}>
+        
           <div className="overflow-hidden rounded-lg border border-line bg-surface">
             <div className="flex h-11 flex-wrap items-center gap-2.5 border-b border-line px-4">
               <code className="font-mono text-[0.8125rem] font-medium text-ink">
@@ -129,7 +128,7 @@ export function Access() {
                                 row.effect === effect
                                   ? effect === "allow"
                                     ? "bg-ink text-white"
-                                    : "bg-danger text-white"
+                                    : "bg-surface-2 text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]"
                                   : "text-ink-3 hover:text-ink"
                               }`}
                             >
@@ -147,9 +146,10 @@ export function Access() {
             <div className="border-t border-line px-4 py-3 text-[0.8125rem] leading-relaxed text-ink-3">
               Deny always wins. Flip a row to feel the model — in the real
               product, changes apply instantly and land in the audit log.
+              Illustrative demo data.
             </div>
           </div>
-        </Reveal>
+        
       </div>
     </section>
   );

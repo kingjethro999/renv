@@ -110,8 +110,7 @@ docker compose up -d         # Postgres + Redis for local development
 npm run dev
 ```
 
-Open <http://localhost:1420> is not used here; the Next.js app runs on
-<http://localhost:3000>.
+The app runs at <http://localhost:3000>.
 
 Useful commands:
 

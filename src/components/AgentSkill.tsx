@@ -2,7 +2,6 @@
 
 import { Check, Copy, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Reveal } from "./Reveal";
 
 const PROMPT = `Set up Renv in this project:
 1. Install the CLI with install.sh / install.ps1 from github.com/kingjethro999/renv
@@ -48,7 +47,7 @@ export function AgentSkill() {
     <section aria-labelledby="agent-heading" className="border-b border-line bg-surface">
       <div className="mx-auto grid w-full max-w-6xl items-start gap-14 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-28">
         <div>
-          <Reveal>
+          
             <h2
               id="agent-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
@@ -60,22 +59,22 @@ export function AgentSkill() {
               and similar tools can install the CLI and sync a project —
               inside guardrails that keep secrets out of the transcript.
             </p>
-          </Reveal>
+          
           <div className="mt-10">
-            {POINTS.map((point, i) => (
-              <Reveal key={point.title} delay={i * 0.05}>
-                <div className="border-t border-line py-5 last:border-b">
+            {POINTS.map((point) => (
+              
+                <div key={point.title} className="border-t border-line py-5 last:border-b">
                   <h3 className="font-medium text-ink">{point.title}</h3>
                   <p className="mt-1 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-2">
                     {point.body}
                   </p>
                 </div>
-              </Reveal>
+              
             ))}
           </div>
         </div>
 
-        <Reveal delay={0.08} y={16}>
+        
           <div className="overflow-hidden rounded-lg border border-night-line bg-night">
             <div className="flex h-11 items-center gap-2.5 border-b border-night-line px-4">
               <Terminal size={15} className="text-mint" />
@@ -111,7 +110,7 @@ export function AgentSkill() {
               </a>
             </div>
           </div>
-        </Reveal>
+        
       </div>
     </section>
   );

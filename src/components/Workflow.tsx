@@ -1,4 +1,3 @@
-import { Reveal } from "./Reveal";
 
 const STEPS = [
   {
@@ -31,7 +30,7 @@ export function Workflow() {
   return (
     <section id="workflow" aria-labelledby="workflow-heading" className="border-b border-line">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-        <Reveal>
+        
           <h2 id="workflow-heading" className="title max-w-3xl text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink">
             Configuration changes, handled like code.
           </h2>
@@ -40,12 +39,12 @@ export function Workflow() {
             encrypted changes, review them, and pull the same truth on every
             machine.
           </p>
-        </Reveal>
+        
 
         <ol className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, i) => (
+          {STEPS.map((step) => (
             <li key={step.n}>
-              <Reveal delay={i * 0.06}>
+              
                 <div className="border-t border-ink pt-5">
                   <span className="tnum font-mono text-xs text-ink-3">{step.n}</span>
                   <h3 className="mt-3 font-medium text-ink">{step.title}</h3>
@@ -56,7 +55,7 @@ export function Workflow() {
                     {step.code}
                   </code>
                 </div>
-              </Reveal>
+              
             </li>
           ))}
         </ol>

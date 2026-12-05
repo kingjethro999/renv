@@ -50,11 +50,11 @@ export function Faq() {
             <div>
               {FAQS.map((faq) => (
                 <details key={faq.q} className="group border-t border-line last:border-b">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[1.0625rem] font-semibold text-ink transition-colors hover:text-pine [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[1.0625rem] font-medium text-ink transition-colors hover:text-ink-2 [&::-webkit-details-marker]:hidden">
                     {faq.q}
                     <ChevronDown
-                      size={18}
-                      className="shrink-0 text-pine transition-transform duration-300 group-open:rotate-180"
+                      size={17}
+                      className="shrink-0 text-ink-3 transition-transform duration-300 group-open:rotate-180"
                     />
                   </summary>
                   <p className="max-w-[62ch] pb-6 leading-relaxed text-ink-2">

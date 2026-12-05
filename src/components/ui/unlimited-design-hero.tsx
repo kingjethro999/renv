@@ -411,8 +411,8 @@ void main() {
 `;
 
 const WAVES_COLORS = new Float32Array([
-  0.3, 0.3, 0.3, 0.74, 0.79, 0.75, 0.94, 0.95, 0.93, 0.98, 0.98, 0.97, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0,
+  0.06, 0.06, 0.06, 0.62, 0.68, 0.63, 0.3, 0.47, 0.34, 0.96, 0.96, 0.95, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ]);
 
 interface WavesShaderBackgroundProps {
@@ -958,7 +958,7 @@ const AnimatedLeaderAvatar: React.FC<AnimatedLeaderAvatarProps> = ({
       <img
         src={avatar.src}
         alt={avatar.name}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-cover object-top"
         draggable={false}
       />
     </div>
@@ -1407,7 +1407,7 @@ export const UnlimitedDesignHero = forwardRef<
                         src={slide.imageSrc}
                         alt={slide.alt}
                         draggable={false}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover object-top"
                       />
                     </div>
                   ))}

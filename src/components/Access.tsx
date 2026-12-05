@@ -1,4 +1,5 @@
 "use client";
+import { GsapReveal } from "./GsapReveal";
 
 import { useState } from "react";
 
@@ -75,7 +76,8 @@ export function Access() {
         </div>
 
         
-          <div className="overflow-hidden rounded-lg border border-line bg-surface">
+          <GsapReveal>
+<div className="overflow-hidden rounded-lg border border-line bg-surface">
             <div className="flex h-11 flex-wrap items-center gap-2.5 border-b border-line px-4">
               <code className="font-mono text-[0.8125rem] font-medium text-ink">
                 frontend-developer
@@ -149,6 +151,7 @@ export function Access() {
               Illustrative demo data.
             </div>
           </div>
+</GsapReveal>
         
       </div>
     </section>

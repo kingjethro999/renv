@@ -1,4 +1,5 @@
 "use client";
+import { GsapReveal } from "./GsapReveal";
 
 import { Check, GitPullRequest, RotateCcw } from "lucide-react";
 import { useState } from "react";
@@ -77,7 +78,8 @@ export function PullRequest() {
         </div>
 
         
-          <div className="rounded-lg border border-line bg-surface">
+          <GsapReveal>
+<div className="rounded-lg border border-line bg-surface">
             <div className="border-b border-line px-4 py-3.5">
               <div className="flex items-center gap-2.5">
                 <GitPullRequest size={17} className="shrink-0 text-ink" />
@@ -175,6 +177,7 @@ export function PullRequest() {
               </span>
             </div>
           </div>
+</GsapReveal>
           <p className="mt-2.5 text-[11px] text-ink-3">
             Illustrative demo. Try approving, then merging.
           </p>

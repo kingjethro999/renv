@@ -1,4 +1,5 @@
 "use client";
+import { GsapReveal } from "./GsapReveal";
 
 import { useState } from "react";
 import { CopyCommand } from "./CopyCommand";
@@ -115,7 +116,8 @@ export function Cli() {
           
 
           
-            <div className="h-full overflow-hidden rounded-lg border border-night-line bg-night">
+            <GsapReveal>
+<div className="h-full overflow-hidden rounded-lg border border-night-line bg-night">
               <div className="flex h-10 items-center gap-2.5 border-b border-night-line px-4">
                 <span className="flex gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-night-line" />
@@ -144,6 +146,7 @@ export function Cli() {
                 ))}
               </div>
             </div>
+</GsapReveal>
           
         </div>
 

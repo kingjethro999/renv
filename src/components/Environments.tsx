@@ -1,4 +1,5 @@
 "use client";
+import { GsapReveal } from "./GsapReveal";
 
 import { Lock } from "lucide-react";
 import { useState } from "react";
@@ -87,7 +88,8 @@ export function Environments() {
         </div>
 
         
-          <div className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+          <GsapReveal>
+<div className="rounded-lg border border-line bg-surface p-4 sm:p-5">
             <p className="mb-4 font-mono text-xs text-ink-3">
               acme/backend — configuration matrix
             </p>
@@ -195,6 +197,7 @@ export function Environments() {
               opened by accident.
             </p>
           </div>
+</GsapReveal>
         
       </div>
     </section>

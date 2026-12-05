@@ -163,7 +163,22 @@ export function RepoPreview() {
   };
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface text-left">
+    <div
+      className="group relative overflow-hidden rounded-lg border border-line bg-surface text-left"
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background:
+            "radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(14 91 58 / 0.07), transparent 70%)",
+        }}
+      />
       {/* Repository header */}
       <div className="flex h-11 items-center gap-2 border-b border-line px-4">
         <span className="font-mono text-sm font-medium text-ink">

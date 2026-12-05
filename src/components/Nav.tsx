@@ -96,6 +96,13 @@ export function Nav() {
               <a
                 href="/login"
                 onClick={() => setOpen(false)}
+                className="block rounded-md px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
+              >
+                Sign in
+              </a>
+              <a
+                href="/login"
+                onClick={() => setOpen(false)}
                 className="mt-2 flex items-center justify-center rounded-md bg-ink px-3.5 py-2.5 text-sm font-medium text-white"
               >
                 Get started

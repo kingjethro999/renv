@@ -1,6 +1,6 @@
 /**
  * Renv mark: a branch node drawn as geometry — main line, two nodes, one
- * diverging branch. Pine field, white strokes. Authored SVG, no raster.
+ * diverging branch. Black field, white strokes (OpenRouter register).
  */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
@@ -12,13 +12,8 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       aria-label="Renv logo"
       className="shrink-0"
     >
-      <rect width="32" height="32" rx="8" className="fill-pine" />
-      <g
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="2"
-        strokeLinecap="round"
-      >
+      <rect width="32" height="32" rx="6" className="fill-ink" />
+      <g fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round">
         <path d="M11 10.4v11.2" />
         <path d="M11 16c3.6 0 8-1.9 8-5.4" />
       </g>
@@ -31,9 +26,9 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 
 export function Logo({ size = 32 }: { size?: number }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2">
       <LogoMark size={size} />
-      <span className="font-display text-[1.35rem] font-bold tracking-[-0.02em] text-ink">
+      <span className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink">
         renv
       </span>
     </span>

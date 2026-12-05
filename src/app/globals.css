@@ -146,17 +146,15 @@ textarea {
 }
 
 /*
- * Scroll-reveal, scrubbed to scroll position (compositor-driven).
- * Content is visible by default (no-JS safe); the animation only
- * dresses entry. Engines without scroll-driven animations render the
- * end state instantly. Reduced-motion disables it entirely.
+ * Entrance reveal: resting state is fully visible. `.reveal-in` (added by
+ * the Reveal component on first intersection) plays a one-shot rise once.
+ * No-JS, pre-hydration, and captures therefore always show content.
  */
-.reveal {
+.reveal-in {
   animation-name: reveal-in;
-  animation-timing-function: linear;
+  animation-duration: 0.7s;
+  animation-timing-function: var(--ease-enter);
   animation-fill-mode: both;
-  animation-timeline: view();
-  animation-range: entry 0% entry 42%;
 }
 
 @keyframes reveal-in {
@@ -171,7 +169,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal-in {
     animation: none;
   }
 }

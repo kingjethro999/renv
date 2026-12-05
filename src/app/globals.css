@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Renv design tokens (Tailwind v4 @theme).
+ * Restrained strategy: neutrals tinted toward pine ink, one committed accent.
+ * Dark is used as a single material zone (terminal/footer), never as a glow.
+ */
+@theme {
+  --color-canvas: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1ee;
+  --color-line: #dde4de;
+  --color-line-strong: #c3cec5;
+  --color-ink: #101613;
+  --color-ink-2: #435047;
+  --color-ink-3: #5d6d63;
+  --color-pine: #0e5b3a;
+  --color-pine-strong: #0a4529;
+  --color-pine-soft: #e2efe6;
+  --color-warn: #8a4b08;
+  --color-warn-bg: #fdf0d7;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdeaea;
+
+  --color-night: #0c1210;
+  --color-night-surface: #131b16;
+  --color-night-surface-2: #1a241e;
+  --color-night-line: #27332b;
+  --color-night-ink: #e9f0ea;
+  --color-night-ink-2: #a9bab0;
+  --color-mint: #7fd6a4;
+
+  --font-sans: var(--font-figtree), ui-sans-system, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-system, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-card: 16px;
+  --radius-chip: 10px;
+
+  --shadow-card: 0 1px 2px rgb(16 22 19 / 0.05), 0 8px 24px -12px rgb(16 22 19 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(16 22 19 / 0.06), 0 20px 44px -16px rgb(16 22 19 / 0.25);
+  --shadow-pop: 0 12px 40px -12px rgb(16 22 19 / 0.35);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-pine-soft);
+  color: var(--color-pine-strong);
+}
+
+input,
+textarea {
+  caret-color: var(--color-pine);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Display type: size-specific tracking, tight leading (Apple typography). */
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.032em;
+  line-height: 1.02;
+  text-wrap: balance;
+  font-optical-sizing: auto;
+}
+
+.title {
+  font-family: var(--font-display);
+  letter-spacing: -0.024em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.lede {
+  text-wrap: pretty;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Translucent chrome: content scrolls beneath the nav material. */
+.material-bar {
+  background: rgb(246 247 245 / 0.72);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+
+.material-dark {
+  background: rgb(12 18 16 / 0.78);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+/* Press feedback on pointer-down (Apple response principle). */
+.press {
+  transition: transform 120ms var(--ease-enter);
+}
+
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Masked secret values: real dots, never the value. */
+.masked {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .material-bar {
+    background: var(--color-canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .material-dark {
+    background: var(--color-night);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: #9db3a4;
+    --color-line-strong: #6e8777;
+    --color-ink-2: #2c3a31;
+    --color-ink-3: #3c4c42;
+  }
 }

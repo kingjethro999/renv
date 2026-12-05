@@ -4,8 +4,8 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Command pill with clipboard copy. The copy action is the interaction;
- * the command text itself is server-rendered and visible without JS.
+ * Command block with clipboard copy. Square corners, hairline border —
+ * the copy action is the interaction; text renders without JS.
  */
 export function CopyCommand({
   command,
@@ -41,10 +41,10 @@ export function CopyCommand({
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-full border py-2 pr-2 pl-4 ${
+      className={`flex items-center gap-2 rounded-md border py-2 pr-2 pl-3.5 ${
         dark
           ? "border-night-line bg-night-surface text-night-ink"
-          : "border-line bg-surface text-ink shadow-card"
+          : "border-line bg-surface text-ink"
       } ${className}`}
     >
       <code className="min-w-0 flex-1 truncate font-mono text-[0.8125rem]">
@@ -54,16 +54,16 @@ export function CopyCommand({
         type="button"
         onClick={copy}
         aria-label={copied ? "Copied" : "Copy command"}
-        className={`press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+        className={`press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
           dark
-            ? "bg-night-surface-2 text-night-ink-2 hover:text-night-ink"
-            : "bg-surface-2 text-ink-2 hover:text-pine"
+            ? "text-night-ink-2 hover:bg-night-surface-2 hover:text-night-ink"
+            : "text-ink-3 hover:bg-surface-2 hover:text-ink"
         }`}
       >
         {copied ? (
           <Check size={15} strokeWidth={2.5} className="text-pine" />
         ) : (
-          <Copy size={15} strokeWidth={2.25} />
+          <Copy size={15} strokeWidth={2} />
         )}
       </button>
       <span aria-live="polite" className="sr-only">

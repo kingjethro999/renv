@@ -245,7 +245,7 @@ export function RepoPreview() {
       </div>
 
       {/* Files + values */}
-      <div className="grid sm:grid-cols-[212px_minmax(0,1fr)]">
+      <div className="grid sm:grid-cols-[230px_minmax(0,1fr)]">
         <aside
           className="flex gap-1 overflow-x-auto border-b border-line px-3 py-3 sm:flex-col sm:border-r sm:border-b-0"
           aria-label="Configuration files"
@@ -264,7 +264,7 @@ export function RepoPreview() {
               >
                 <Icon size={15} strokeWidth={2} className="shrink-0 text-ink-3" />
                 <span className="min-w-0">
-                  <span className="block truncate font-mono text-[0.8125rem] font-medium">
+                  <span className="block truncate font-mono text-xs font-medium">
                     {f.name}
                   </span>
                   <span className="block text-[11px] text-ink-3">{f.meta}</span>

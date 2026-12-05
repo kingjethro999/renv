@@ -25,14 +25,14 @@ const MESSAGES = [
     name: "Maya · DevOps",
     time: "09:41",
     body: "new prod db is live, use this:",
-    code: "DATABASE_URL=postgres://app:••••••••@db.internal:5432/prod",
+    code: "DATABASE_URL=postgres://•••@db.internal/prod",
   },
   {
     initials: "L",
     name: "Leo · Frontend",
     time: "09:44",
     body: "what redis does staging use??",
-    code: "REDIS_URL=redis://cache.staging.internal:6379/2",
+    code: "REDIS_URL=redis://cache.staging.internal:6379",
   },
   {
     initials: "Y",

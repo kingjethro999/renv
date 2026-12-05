@@ -1,5 +1,4 @@
 import { ChevronDown } from "lucide-react";
-import { Reveal } from "./Reveal";
 
 const FAQS = [
   {
@@ -33,7 +32,7 @@ export function Faq() {
     <section aria-labelledby="faq-heading" className="border-b border-line">
       <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-          <Reveal>
+          
             <h2
               id="faq-heading"
               className="title text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold text-ink"
@@ -44,9 +43,9 @@ export function Faq() {
               The questions every security-minded team asks first — answered
               the way the architecture actually behaves.
             </p>
-          </Reveal>
+          
 
-          <Reveal delay={0.08}>
+          
             <div>
               {FAQS.map((faq) => (
                 <details key={faq.q} className="group border-t border-line last:border-b">
@@ -63,7 +62,7 @@ export function Faq() {
                 </details>
               ))}
             </div>
-          </Reveal>
+          
         </div>
       </div>
     </section>

@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- ported 21st component: data-URI avatars, fixed showcase bitmaps, and marquee logos use plain img by design */
+
 /**
  * UnlimitedDesignHero — choreographed hero ported from 21st (Shader Builder
  * "Waves"), retuned to Renv's register: monochrome ink/pine waves on paper,
@@ -14,6 +16,7 @@ import React, {
   useRef,
   useId,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -101,26 +104,20 @@ export interface UnlimitedDesignHeroProps extends Omit<
 // ============================================================================
 
 function usePrefersReducedMotion(): boolean {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleChange = (event: MediaQueryListEvent) => {
-      setPrefersReducedMotion(event.matches);
-    };
-
-    if (typeof mediaQuery.addEventListener === "function") {
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
-    }
-    mediaQuery.addListener(handleChange);
-    return () => mediaQuery.removeListener(handleChange);
-  }, []);
-
-  return prefersReducedMotion;
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      if (typeof window === "undefined" || !window.matchMedia) {
+        return () => {};
+      }
+      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mediaQuery.addEventListener("change", onStoreChange);
+      return () => mediaQuery.removeEventListener("change", onStoreChange);
+    },
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false
+  );
 }
 
 // ============================================================================
@@ -866,16 +863,20 @@ const TypewriterStreamText: React.FC<TypewriterStreamTextProps> = ({
     reduceMotion ? text.length : 0
   );
   const [isTypingDone, setIsTypingDone] = useState(reduceMotion);
+  const [prevText, setPrevText] = useState(text);
+
+  // Adjust state during render when the target text changes (React's
+  // recommended alternative to a reset effect).
+  if (text !== prevText) {
+    setPrevText(text);
+    setVisibleCount(reduceMotion ? text.length : 0);
+    setIsTypingDone(reduceMotion);
+  }
 
   useEffect(() => {
     if (reduceMotion) {
-      setVisibleCount(text.length);
-      setIsTypingDone(true);
       return;
     }
-
-    setVisibleCount(0);
-    setIsTypingDone(false);
 
     let intervalId: ReturnType<typeof setInterval> | null = null;
     const startTimeout = setTimeout(() => {

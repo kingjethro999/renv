@@ -1,4 +1,6 @@
 import { Access } from "@/components/Access";
+import { Marquee } from "@/components/Marquee";
+import { SplitHeading } from "@/components/SplitHeading";
 import { AgentSkill } from "@/components/AgentSkill";
 import { Cli } from "@/components/Cli";
 import { CopyCommand } from "@/components/CopyCommand";
@@ -35,9 +37,7 @@ export default function Home() {
           <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 id="product-heading" className="title text-2xl font-semibold text-ink">
-                  The repository, live.
-                </h2>
+                <h2 id="product-heading" className="title text-2xl font-semibold text-ink"><SplitHeading text="The repository, live." /></h2>
                 <p className="mt-1.5 text-sm text-ink-2">
                   Switch branches and environments. Values stay masked —
                   decryption happens on your device.
@@ -57,6 +57,7 @@ export default function Home() {
         <PullRequest />
         <Access />
         <Security />
+        <Marquee />
         <Cli />
         <Integrations />
         <AgentSkill />

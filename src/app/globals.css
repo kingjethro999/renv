@@ -94,6 +94,12 @@ textarea {
   border-radius: 4px;
 }
 
+/* Grid children may always shrink below content (prevents blowout). */
+section .grid > *,
+footer .grid > * {
+  min-width: 0;
+}
+
 /* Display type: tight tracking, balanced (OpenRouter register). */
 .display {
   font-family: var(--font-display);

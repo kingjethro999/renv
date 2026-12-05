@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import pkg from "../../package.json";
 import { LogoMark } from "./Logo";
@@ -54,36 +53,35 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 export function Footer() {
   return (
     <footer className="bg-night text-night-ink">
-      <div className="mx-auto w-full max-w-6xl px-5 pt-20 pb-10 sm:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-20 pb-10 sm:px-6">
         <Reveal>
           <div className="max-w-2xl">
-            <h2 className="display text-[clamp(2rem,4.4vw,3.25rem)] font-bold">
+            <h2 className="display text-[clamp(2rem,4.4vw,3.25rem)] font-semibold">
               Your next deploy shouldn&rsquo;t need a group chat.
             </h2>
-            <p className="lede mt-5 max-w-[56ch] leading-relaxed text-night-ink-2">
+            <p className="lede mt-4 max-w-[56ch] leading-relaxed text-night-ink-2">
               Create a private repository, bind your project with{" "}
-              <code className="font-mono text-night-ink">renv init</code>, and
+              <code className="font-mono text-[0.9375rem] text-night-ink">renv init</code>, and
               let configuration travel like code from now on.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-2.5">
               <a
                 href="/login"
-                className="press inline-flex items-center gap-2 rounded-full bg-mint px-6 py-3.5 font-semibold text-night transition-transform hover:brightness-110"
+                className="press inline-flex items-center rounded-md bg-white px-5 py-2.5 text-sm font-medium text-ink transition-opacity hover:opacity-85"
               >
                 Get started
-                <ArrowRight size={17} strokeWidth={2.25} />
               </a>
               <a
                 href="https://github.com/kingjethro999/renv"
                 target="_blank"
                 rel="noreferrer"
-                className="press inline-flex items-center gap-2 rounded-full border border-night-line px-6 py-3.5 font-semibold text-night-ink transition-colors hover:border-mint/60 hover:text-mint"
+                className="press inline-flex items-center gap-2 rounded-md border border-night-line px-5 py-2.5 text-sm font-medium text-night-ink transition-colors hover:border-night-ink-2"
               >
                 <Image
                   src="/integrations/github.svg"
                   alt=""
-                  width="17"
-                  height="17"
+                  width="16"
+                  height="16"
                   className="invert"
                 />
                 Star on GitHub
@@ -92,11 +90,11 @@ export function Footer() {
           </div>
         </Reveal>
 
-        <div className="mt-20 grid gap-12 border-t border-night-line pt-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="mt-20 grid gap-12 border-t border-night-line pt-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <span className="inline-flex items-center gap-2.5">
-              <LogoMark size={30} />
-              <span className="font-display text-[1.25rem] font-bold tracking-[-0.02em]">
+            <span className="inline-flex items-center gap-2">
+              <LogoMark size={28} />
+              <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">
                 renv
               </span>
             </span>
@@ -104,22 +102,22 @@ export function Footer() {
               Private, Git-style environment variables. Encrypted on your
               device; readable by no one you didn&rsquo;t grant.
             </p>
-            <span className="tnum mt-5 inline-flex items-center rounded-full border border-night-line bg-night-surface px-3 py-1.5 font-mono text-[0.75rem] text-night-ink-2">
+            <span className="tnum mt-5 inline-flex items-center rounded border border-night-line px-2 py-1 font-mono text-[11px] text-night-ink-2">
               v{pkg.version}
             </span>
           </div>
 
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h3 className="text-[0.8125rem] font-semibold tracking-[0.08em] text-night-ink-2 uppercase">
+              <h3 className="font-mono text-[11px] font-medium tracking-[0.08em] text-night-ink-2 uppercase">
                 {col.title}
               </h3>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-3.5 space-y-2.5">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="text-[0.9375rem] text-night-ink-2 transition-colors hover:text-night-ink"
+                      className="text-sm text-night-ink-2 transition-colors hover:text-night-ink"
                       {...(link.href.startsWith("http")
                         ? { target: "_blank", rel: "noreferrer" }
                         : {})}
@@ -133,11 +131,11 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-night-line pt-8 text-[0.8125rem] text-night-ink-2/80">
+        <div className="mt-14 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-night-line pt-7 text-[0.8125rem] text-night-ink-2/80">
           <span>© 2026 King Jethro · MIT License</span>
           <span aria-hidden="true">·</span>
           <span>Built in public, one commit at a time.</span>
-          <span className="ml-auto font-mono">
+          <span className="ml-auto font-mono text-xs">
             github.com/kingjethro999/renv
           </span>
         </div>

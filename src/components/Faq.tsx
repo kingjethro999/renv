@@ -30,12 +30,12 @@ const FAQS = [
 export function Faq() {
   return (
     <section aria-labelledby="faq-heading" className="border-b border-line">
-      <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
           
             <h2
               id="faq-heading"
-              className="title text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold text-ink"
+              className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
             >
               Straight answers.
             </h2>

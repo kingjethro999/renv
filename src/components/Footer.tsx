@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SplitHeading } from "./SplitHeading";
 import pkg from "../../package.json";
 import { LogoMark } from "./Logo";
 
@@ -55,9 +56,7 @@ export function Footer() {
       <div className="mx-auto w-full max-w-6xl px-4 pt-20 pb-10 sm:px-6">
         
           <div className="max-w-2xl">
-            <h2 className="display text-[clamp(2rem,4.4vw,3.25rem)] font-semibold">
-              Your next deploy shouldn&rsquo;t need a group chat.
-            </h2>
+            <h2 className="display text-[clamp(2rem,4.4vw,3.25rem)] font-semibold"><SplitHeading text="Your next deploy shouldn’t need a group chat." /></h2>
             <p className="lede mt-4 max-w-[56ch] leading-relaxed text-night-ink-2">
               Create a private repository, bind your project with{" "}
               <code className="font-mono text-[0.9375rem] text-night-ink">renv init</code>, and

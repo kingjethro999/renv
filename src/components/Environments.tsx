@@ -1,4 +1,5 @@
 "use client";
+import { SplitHeading } from "./SplitHeading";
 import { GsapReveal } from "./GsapReveal";
 
 import { Lock } from "lucide-react";
@@ -63,9 +64,7 @@ export function Environments() {
             <h2
               id="environments-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-            >
-              Branches × environments, without the mix-ups.
-            </h2>
+            ><SplitHeading text="Branches × environments, without the mix-ups." /></h2>
             <p className="lede mt-4 max-w-[54ch] leading-relaxed text-ink-2">
               Development values and production values are different
               configurations, not different files on someone&rsquo;s laptop.

@@ -1,4 +1,5 @@
 "use client";
+import { SplitHeading } from "./SplitHeading";
 import { GsapReveal } from "./GsapReveal";
 
 import { Check, GitPullRequest, RotateCcw } from "lucide-react";
@@ -53,9 +54,7 @@ export function PullRequest() {
             <h2
               id="pr-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-            >
-              Pull requests for configuration.
-            </h2>
+            ><SplitHeading text="Pull requests for configuration." /></h2>
             <p className="lede mt-4 max-w-[54ch] leading-relaxed text-ink-2">
               A frontend developer ships a page overnight and needs one new
               variable. Instead of dropping it in chat, they open a pull

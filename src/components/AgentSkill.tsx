@@ -1,4 +1,5 @@
 "use client";
+import { SplitHeading } from "./SplitHeading";
 
 import { Check, Copy, Terminal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -51,9 +52,7 @@ export function AgentSkill() {
             <h2
               id="agent-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-            >
-              Give your coding agent the instructions.
-            </h2>
+            ><SplitHeading text="Give your coding agent the instructions." /></h2>
             <p className="lede mt-4 max-w-[54ch] leading-relaxed text-ink-2">
               Renv ships a versioned agent skill so Claude Code, Codex, Cursor,
               and similar tools can install the CLI and sync a project —

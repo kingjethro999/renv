@@ -1,4 +1,5 @@
 
+import { SplitHeading } from "./SplitHeading";
 const STEPS = [
   {
     n: "01",
@@ -31,9 +32,7 @@ export function Workflow() {
     <section id="workflow" aria-labelledby="workflow-heading" className="border-b border-line">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
         
-          <h2 id="workflow-heading" className="title max-w-3xl text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink">
-            Configuration changes, handled like code.
-          </h2>
+          <h2 id="workflow-heading" className="title max-w-3xl text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"><SplitHeading text="Configuration changes, handled like code." /></h2>
           <p className="lede mt-4 max-w-[58ch] leading-relaxed text-ink-2">
             Four moves replace the group-chat relay: bind the project, push
             encrypted changes, review them, and pull the same truth on every

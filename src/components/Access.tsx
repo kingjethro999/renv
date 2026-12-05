@@ -1,4 +1,5 @@
 "use client";
+import { SplitHeading } from "./SplitHeading";
 import { GsapReveal } from "./GsapReveal";
 
 import { useState } from "react";
@@ -52,9 +53,7 @@ export function Access() {
             <h2
               id="access-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-            >
-              Permissions like AWS IAM — enforced by cryptography.
-            </h2>
+            ><SplitHeading text="Permissions like AWS IAM — enforced by cryptography." /></h2>
             <p className="lede mt-4 max-w-[54ch] leading-relaxed text-ink-2">
               A frontend developer may create development variables and open
               pull requests, yet be denied from decrypting production or

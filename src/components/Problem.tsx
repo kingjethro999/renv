@@ -1,4 +1,5 @@
 
+import { SplitHeading } from "@/components/SplitHeading";
 const PAINS = [
   {
     title: "Scattered forever",
@@ -49,9 +50,7 @@ export function Problem() {
       <div className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:py-28">
         <div>
           
-            <h2 id="problem-heading" className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink">
-              Secrets don&rsquo;t belong in chat.
-            </h2>
+            <h2 id="problem-heading" className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"><SplitHeading text="Secrets don’t belong in chat." /></h2>
             <p className="lede mt-4 max-w-[56ch] leading-relaxed text-ink-2">
               Teams ship every day, and every ship can add a variable. When the
               update travels through a group chat, the copy drifts, the review

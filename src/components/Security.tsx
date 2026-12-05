@@ -6,6 +6,7 @@ import {
   Server,
   Users,
 } from "lucide-react";
+import { SplitHeading } from "./SplitHeading";
 
 const FLOW = [
   {
@@ -57,9 +58,7 @@ export function Security() {
           <h2
             id="security-heading"
             className="title max-w-3xl text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-          >
-            Zero data readable. Even by us.
-          </h2>
+          ><SplitHeading text="Zero data readable. Even by us." /></h2>
           <p className="lede mt-4 max-w-[60ch] leading-relaxed text-ink-2">
             Most vaults encrypt your secrets and keep the keys. Renv never
             holds a key that can open your repository — encryption happens on

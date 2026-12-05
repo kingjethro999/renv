@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { SplitHeading } from "./SplitHeading";
 
 const FAQS = [
   {
@@ -36,9 +37,7 @@ export function Faq() {
             <h2
               id="faq-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-            >
-              Straight answers.
-            </h2>
+            ><SplitHeading text="Straight answers." /></h2>
             <p className="lede mt-5 max-w-[42ch] leading-relaxed text-ink-2">
               The questions every security-minded team asks first — answered
               the way the architecture actually behaves.

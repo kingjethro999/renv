@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SplitHeading } from "./SplitHeading";
 
 const TARGETS = [
   { file: "vercel", name: "Vercel" },
@@ -17,9 +18,7 @@ export function Integrations() {
             <h2
               id="integrations-heading"
               className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-            >
-              From Renv to your deploy target.
-            </h2>
+            ><SplitHeading text="From Renv to your deploy target." /></h2>
             <p className="lede mt-4 leading-relaxed text-ink-2">
               One-click sync to the platforms teams already ship on is planned
               right after the core loop — push encrypted values, land them

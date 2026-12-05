@@ -1,4 +1,5 @@
 "use client";
+import { SplitHeading } from "./SplitHeading";
 import { GsapReveal } from "./GsapReveal";
 
 import { useState } from "react";
@@ -58,9 +59,7 @@ export function Cli() {
           <h2
             id="cli-heading"
             className="title text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold text-ink"
-          >
-            One CLI. Every machine in sync.
-          </h2>
+          ><SplitHeading text="One CLI. Every machine in sync." /></h2>
           <p className="lede mt-4 max-w-[60ch] leading-relaxed text-ink-2">
             The <code className="font-mono text-[0.9375rem] text-ink">renv</code>{" "}
             command binds a project, syncs encrypted configuration, and

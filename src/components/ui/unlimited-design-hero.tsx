@@ -515,7 +515,7 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
     if (uColorsLoc) gl.uniform3fv(uColorsLoc, WAVES_COLORS);
     if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.49, 0.84, 0.01);
     if (uSurfaceLoc) gl.uniform4f(uSurfaceLoc, 1.73, 1.08, 0.07, 2.0);
-    if (uFinishLoc) gl.uniform4f(uFinishLoc, 2.27, 0.0, 0.04, 0.35);
+    if (uFinishLoc) gl.uniform4f(uFinishLoc, 0.0, 0.0, 0.06, 0.14);
     if (uTransformLoc) gl.uniform4f(uTransformLoc, 4984.0, 3.37, 0.4, 1.0);
     if (uSpaceLoc) gl.uniform4f(uSpaceLoc, -0.13, 0.05, 0.0, 0.0);
     if (uCursorLoc) gl.uniform4f(uCursorLoc, 0.0, 3.0, 0.54, 0.56);
@@ -944,7 +944,7 @@ const AnimatedLeaderAvatar: React.FC<AnimatedLeaderAvatarProps> = ({
         animation:
           reduceMotion || entered
             ? undefined
-            : `udh-avatar-in 0.4s ${EASE_OUT_EXPO_CSS} ${1.32 + index * 0.055}s both`,
+            : `udh-avatar-in 0.4s ${EASE_OUT_EXPO_CSS} ${0.84 + index * 0.04}s both`,
       }}
     >
       <img
@@ -1027,7 +1027,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/vercel.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80"
+        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
       />
     ),
   },
@@ -1039,7 +1039,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/netlify.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80"
+        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
       />
     ),
   },
@@ -1051,7 +1051,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/amazonaws.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80"
+        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
       />
     ),
   },
@@ -1063,7 +1063,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/docker.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80"
+        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
       />
     ),
   },
@@ -1075,7 +1075,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/github.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80 invert dark:invert-0"
+        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
       />
     ),
   },
@@ -1349,8 +1349,8 @@ export const UnlimitedDesignHero = forwardRef<
               {/* "GitHub," — Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineTopLeft}
-                delay={0.14}
-                stagger={0.028}
+                delay={0.08}
+                stagger={0.018}
                 reduceMotion={shouldReduceMotion}
                 className="text-[54px] leading-[1.05] text-[#050505] dark:text-[#FAFAFA] sm:text-[82px] md:text-[100px]"
               />
@@ -1415,7 +1415,7 @@ export const UnlimitedDesignHero = forwardRef<
               {/* "for your" — Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineTopRight}
-                delay={0.44}
+                delay={0.26}
                 stagger={0.03}
                 reduceMotion={shouldReduceMotion}
                 className="text-[54px] leading-[1.05] text-[#707070] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
@@ -1427,8 +1427,8 @@ export const UnlimitedDesignHero = forwardRef<
               {/* "environment" — Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineBottomLeft}
-                delay={0.56}
-                stagger={0.032}
+                delay={0.34}
+                stagger={0.02}
                 reduceMotion={shouldReduceMotion}
                 className="text-[54px] leading-[1.05] text-[#747474] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
               />
@@ -1491,8 +1491,8 @@ export const UnlimitedDesignHero = forwardRef<
               {/* "variables." — Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineBottomRight}
-                delay={0.72}
-                stagger={0.024}
+                delay={0.44}
+                stagger={0.016}
                 reduceMotion={shouldReduceMotion}
                 className="text-[54px] leading-[1.05] text-[#050505] dark:text-[#FAFAFA] sm:text-[82px] md:text-[100px]"
               />
@@ -1510,7 +1510,7 @@ export const UnlimitedDesignHero = forwardRef<
                       shouldReduceMotion
                         ? undefined
                         : {
-                            animation: `udh-word-in 0.36s ${EASE_OUT_EXPO_CSS} ${1.02 + idx * 0.036}s both`,
+                            animation: `udh-word-in 0.36s ${EASE_OUT_EXPO_CSS} ${0.62 + idx * 0.022}s both`,
                           }
                     }
                   >
@@ -1530,7 +1530,7 @@ export const UnlimitedDesignHero = forwardRef<
                       shouldReduceMotion
                         ? undefined
                         : {
-                            animation: `udh-word-in 0.36s ${EASE_OUT_EXPO_CSS} ${1.02 + (subtitleWordsLine1.length + idx) * 0.036}s both`,
+                            animation: `udh-word-in 0.36s ${EASE_OUT_EXPO_CSS} ${0.62 + (subtitleWordsLine1.length + idx) * 0.022}s both`,
                           }
                     }
                   >
@@ -1550,7 +1550,7 @@ export const UnlimitedDesignHero = forwardRef<
                 shouldReduceMotion
                   ? undefined
                   : {
-                      animation: `udh-cta-in 0.56s ${EASE_OUT_EXPO_CSS} 1.24s both`,
+                      animation: `udh-cta-in 0.56s ${EASE_OUT_EXPO_CSS} 0.78s both`,
                     }
               }
               className="rounded-full bg-[linear-gradient(180deg,#F4F4F4_0%,#E7E7E7_100%)] p-[7px] shadow-[0_10px_22px_rgba(0,0,0,0.08),0_2px_6px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:bg-[linear-gradient(180deg,#2A2A2E_0%,#16161A_100%)] dark:ring-1 dark:ring-white/10 dark:shadow-[0_10px_24px_rgba(0,0,0,0.55),0_2px_6px_rgba(0,0,0,0.35),inset_0_1px_1px_rgba(255,255,255,0.12)]"
@@ -1608,7 +1608,7 @@ export const UnlimitedDesignHero = forwardRef<
               </div>
               <TypewriterStreamText
                 text={trustedText}
-                startDelayMs={1480}
+                startDelayMs={950}
                 charSpeedMs={26}
                 showCursorWhileTyping={false}
                 reduceMotion={shouldReduceMotion}

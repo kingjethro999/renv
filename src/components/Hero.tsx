@@ -39,7 +39,7 @@ export function Hero() {
             </div>
           </Reveal>
           <Reveal delay={0.18}>
-            <div className="mt-8 max-w-xl">
+            <div className="mt-8 max-w-2xl">
               <CopyCommand command={INSTALL} />
               <p className="tnum mt-2.5 font-mono text-xs text-ink-3">
                 macOS · Linux · Windows — install.sh / install.ps1 from GitHub

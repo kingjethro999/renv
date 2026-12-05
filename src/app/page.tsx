@@ -1,16 +1,22 @@
 import { Access } from "@/components/Access";
 import { AgentSkill } from "@/components/AgentSkill";
 import { Cli } from "@/components/Cli";
+import { CopyCommand } from "@/components/CopyCommand";
 import { Environments } from "@/components/Environments";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
+import { GsapReveal } from "@/components/GsapReveal";
 import { Hero } from "@/components/Hero";
 import { Integrations } from "@/components/Integrations";
 import { Nav } from "@/components/Nav";
 import { Problem } from "@/components/Problem";
 import { PullRequest } from "@/components/PullRequest";
+import { RepoPreview } from "@/components/RepoPreview";
 import { Security } from "@/components/Security";
 import { Workflow } from "@/components/Workflow";
+
+const INSTALL =
+  "curl -fsSL https://raw.githubusercontent.com/kingjethro999/renv/main/install.sh | sh";
 
 export default function Home() {
   return (
@@ -24,6 +30,27 @@ export default function Home() {
       <Nav />
       <main id="main" className="flex-1">
         <Hero />
+
+        <section id="product" aria-labelledby="product-heading" className="border-b border-line">
+          <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 id="product-heading" className="title text-2xl font-semibold text-ink">
+                  The repository, live.
+                </h2>
+                <p className="mt-1.5 text-sm text-ink-2">
+                  Switch branches and environments. Values stay masked —
+                  decryption happens on your device.
+                </p>
+              </div>
+              <CopyCommand command={INSTALL} className="w-full sm:w-[440px]" />
+            </div>
+            <GsapReveal>
+              <RepoPreview />
+            </GsapReveal>
+          </div>
+        </section>
+
         <Problem />
         <Workflow />
         <Environments />

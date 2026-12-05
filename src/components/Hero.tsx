@@ -9,8 +9,8 @@ const INSTALL =
 export function Hero() {
   return (
     <section id="product" className="relative overflow-hidden border-b border-line">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pt-16 pb-20 sm:px-8 lg:grid-cols-[1fr_1.12fr] lg:pt-24 lg:pb-28">
-        <div>
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-5 pt-16 pb-20 sm:px-8 lg:grid-cols-[1fr_1.12fr] lg:pt-24 lg:pb-28">
+        <div className="min-w-0">
           <Reveal>
             <h1 className="display text-[clamp(2.55rem,5vw,4.125rem)] font-bold text-ink">
               GitHub, for your{" "}

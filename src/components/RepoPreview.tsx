@@ -241,7 +241,7 @@ export function RepoPreview() {
       </div>
 
       {/* Files + values */}
-      <div className="grid sm:grid-cols-[190px_1fr]">
+      <div className="grid sm:grid-cols-[212px_minmax(0,1fr)]">
         <aside
           className="flex gap-1 overflow-x-auto border-b border-line px-3 py-3 sm:flex-col sm:border-r sm:border-b-0"
           aria-label="Configuration files"
@@ -358,8 +358,8 @@ export function RepoPreview() {
       {/* Latest commit */}
       <div className="flex items-center gap-2.5 border-t border-line bg-surface-2/50 px-4 py-3 text-[0.8125rem]">
         <GitCommitHorizontal size={16} className="shrink-0 text-pine" />
-        <span className="truncate font-medium text-ink">{branch.commit}</span>
-        <span className="hidden truncate text-ink-3 md:inline">
+        <span className="min-w-0 flex-1 truncate font-medium text-ink">{branch.commit}</span>
+        <span className="hidden shrink-0 truncate text-ink-3 xl:inline">
           {branch.author} · {branch.when}
         </span>
         <span className="ml-auto hidden shrink-0 items-center gap-1.5 text-ink-3 sm:inline-flex">

@@ -411,8 +411,8 @@ void main() {
 `;
 
 const WAVES_COLORS = new Float32Array([
-  0.16, 0.16, 0.16, 0.62, 0.68, 0.63, 0.93, 0.94, 0.92, 0.98, 0.98, 0.97, 0, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0.3, 0.3, 0.3, 0.74, 0.79, 0.75, 0.94, 0.95, 0.93, 0.98, 0.98, 0.97, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0,
 ]);
 
 interface WavesShaderBackgroundProps {
@@ -513,7 +513,7 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
     const uCursorLoc = gl.getUniformLocation(program, "u_cursor");
 
     if (uColorsLoc) gl.uniform3fv(uColorsLoc, WAVES_COLORS);
-    if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.22, 0.84, 0.01);
+    if (uShapeLoc) gl.uniform4f(uShapeLoc, 1.32, 0.18, 0.84, 0.01);
     if (uSurfaceLoc) gl.uniform4f(uSurfaceLoc, 1.73, 1.08, 0.07, 2.0);
     if (uFinishLoc) gl.uniform4f(uFinishLoc, 0.0, 0.0, 0.06, 0.14);
     if (uTransformLoc) gl.uniform4f(uTransformLoc, 4984.0, 3.37, 0.4, 1.0);
@@ -1035,7 +1035,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/vercel.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
+        className="h-6 w-6 shrink-0 object-contain opacity-80 grayscale invert"
       />
     ),
   },
@@ -1047,7 +1047,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/netlify.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
+        className="h-6 w-6 shrink-0 object-contain opacity-80 grayscale invert"
       />
     ),
   },
@@ -1059,7 +1059,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/amazonaws.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
+        className="h-6 w-6 shrink-0 object-contain opacity-80 grayscale invert"
       />
     ),
   },
@@ -1071,7 +1071,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/docker.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
+        className="h-6 w-6 shrink-0 object-contain opacity-80 grayscale invert"
       />
     ),
   },
@@ -1083,7 +1083,7 @@ const DEFAULT_LOGOS: StartupLogoItem[] = [
         src="/integrations/github.svg"
         alt=""
         draggable={false}
-        className="h-[24px] w-auto shrink-0 opacity-80 grayscale invert"
+        className="h-6 w-6 shrink-0 object-contain opacity-80 grayscale invert"
       />
     ),
   },
@@ -1508,7 +1508,7 @@ export const UnlimitedDesignHero = forwardRef<
           </h1>
 
           {/* 3. Supporting Subtitle — Staggered Word Typing Stream */}
-          <p className="mt-[46px] max-w-[340px] text-center text-[15.5px] font-normal leading-[1.52] tracking-[-0.015em] text-[#727272] dark:text-[#B4B4BC]">
+          <p className="mt-[46px] max-w-[340px] text-center text-[15.5px] font-normal leading-[1.52] tracking-[-0.015em] text-[#525252] dark:text-[#B4B4BC]">
             <span className="inline">
               {subtitleWordsLine1.map((word, idx) => (
                 <React.Fragment key={`l1-${idx}`}>

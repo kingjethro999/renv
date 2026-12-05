@@ -15,28 +15,29 @@ next (explore the product, install the CLI from GitHub, or read the security
 model). Proof: a working in-page demonstration of the GitHub-like repository,
 not claims. Constraints: no emojis, no gradient spam, real icons (Lucide) and
 sourced transparent brand SVGs only, no invented customers/metrics/pricing,
-fully responsive, reduced-motion/transparency/contrast honored.
+fully responsive, reduced-motion honored.
 
 ## Direction contract
 
-THESIS: The first viewport is the product itself — a living `acme/backend`
-repository with masked variables, branch and environment switchers that work —
-refusing the category-default headline-left/stock-image-right hero.
-OWN-WORLD: Restrained pine-green palette on cool paper neutrals; Bricolage
-Grotesque display, Figtree body, JetBrains Mono only for values and commands;
-hairline borders, 16px cards, one dark terminal zone. No gradients.
+THESIS: A monochrome, hairline-bound developer surface in the OpenRouter /
+GitHub register — huge black type on near-white, dense flat product windows,
+code as the visual — refusing the pale tinted-card template (v0.1–v0.6 build,
+rejected by the user as AI slop and rebuilt in place, not reverted).
+OWN-WORLD: Neutral zinc palette (#fafafa canvas, #09090b ink, #e4e4e7 hairlines),
+one sparing accent (pine for encryption/success markers only), Geist +
+Geist Mono, 8px corners, no decorative shadows, black reserved for real
+terminals and the footer.
 STORY: Visitor sees secrets stuck in chat, replaces them with an encrypted,
 reviewable repository, installs `renv` from GitHub, and understands the
 zero-knowledge guarantee well enough to trust it.
-FIRST VIEWPORT: Translucent nav; left column carries the headline, one-line
-mechanism, and dual actions (Get started / Install CLI with copyable GitHub
-command); right column is the repository window at true product scale with
-working branch + environment controls and a copyable variable.
-FORM: Pinned whole by the user's brief ("GitHub interface", Apple fluid
-motion, no gradients, real icons). seed: none (pinned) — "basically we want
-this to look like a GitHub interface… everything is private… zero data
-readable… learn web design and development properly before upgrading user
-feel and experience".
+FIRST VIEWPORT: Left-aligned massive headline and two square actions; full
+install command in a flat copy block; beneath, the repository window spans the
+content width — branch tabs, environment switch, dense masked variables —
+demonstrating the mechanism in the first scroll.
+FORM: Pinned whole by the user's redesign directive. seed: none (pinned) —
+"do you see pro sites like openrouter and github landing page look like this
+ai flop you just created? … i didnt say revert it, i said apply fix on it,
+fix up the entire landing page, break and rebuild it".
 FINISH: unreviewed and undocumented is unfinished; this build ends with the
 finish review, the verdict, DESIGN.md, and every shipping raster carrying its
 provenance.

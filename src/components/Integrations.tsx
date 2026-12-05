@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Reveal } from "./Reveal";
 
 const TARGETS = [
   { file: "vercel", name: "Vercel" },
@@ -13,7 +12,7 @@ export function Integrations() {
   return (
     <section aria-labelledby="integrations-heading" className="border-b border-line">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-        <Reveal>
+        
           <div className="max-w-2xl">
             <h2
               id="integrations-heading"
@@ -27,9 +26,9 @@ export function Integrations() {
               where the deploy reads them, and keep one source of truth.
             </p>
           </div>
-        </Reveal>
+        
 
-        <Reveal delay={0.06}>
+        
           <ul
             className="mt-12 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-5"
             aria-label="Planned integrations"
@@ -54,14 +53,14 @@ export function Integrations() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        
 
-        <Reveal delay={0.1}>
+        
           <p className="mt-5 text-[0.8125rem] text-ink-3">
             Brand marks belong to their owners and are shown to name planned
             integrations. Nothing is synced anywhere until you connect it.
           </p>
-        </Reveal>
+        
       </div>
     </section>
   );

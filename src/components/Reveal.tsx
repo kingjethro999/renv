@@ -57,7 +57,7 @@ export function Reveal({
   } as CSSProperties;
 
   return (
-    <div ref={ref} className={className} style={style}>
+    <div ref={ref} className={`min-w-0 ${className ?? ""}`} style={style}>
       {children}
     </div>
   );

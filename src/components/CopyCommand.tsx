@@ -47,7 +47,7 @@ export function CopyCommand({
           : "border-line bg-surface text-ink"
       } ${className}`}
     >
-      <code className="min-w-0 flex-1 truncate font-mono text-[0.8125rem]">
+      <code className="min-w-0 flex-1 overflow-x-auto font-mono text-[0.8125rem] whitespace-nowrap">
         {command}
       </code>
       <button

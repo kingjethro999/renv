@@ -1,14 +1,21 @@
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { SignOutButton } from "@/components/SignOutButton";
 import { getSessionUser } from "@/lib/server/session";
 
+// Authenticated shell blocks on the server per request (Cache Components
+// migration opt-out): session reads must never enter the static shell.
+export const instant = false;
+
 export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Authenticated shell is per-request dynamic by design (never prerendered).
+  await connection();
   const user = await getSessionUser();
   if (!user) redirect("/login");
 

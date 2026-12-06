@@ -5,7 +5,7 @@ import {
   json,
   requireUser,
 } from "@/lib/server/http";
-import { addAudit, deleteRepo, getOwnedRepo } from "@/lib/server/db";
+import { addAudit, deleteRepo, getAccessibleRepo, getOwnedRepo } from "@/lib/server/db";
 
 export async function GET(
   _req: Request,
@@ -14,9 +14,14 @@ export async function GET(
   try {
     const user = await requireUser();
     const { id } = await params;
-    const repo = getOwnedRepo(id, user.id);
-    if (!repo) throw new HttpError("Repository not found.", 404);
-    return json({ repository: repo });
+    const accessible = getAccessibleRepo(id, user.id);
+    if (!accessible) throw new HttpError("Repository not found.", 404);
+    return json({
+      repository: accessible,
+      access: accessible.access,
+      shareWrappedKey: accessible.share_wrapped_key,
+      sharerId: accessible.sharer_id,
+    });
   } catch (err) {
     return handle("repos.get", err);
   }

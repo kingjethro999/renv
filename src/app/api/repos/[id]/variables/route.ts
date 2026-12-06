@@ -9,7 +9,7 @@ import {
 import {
   addAudit,
   deleteVariable,
-  getOwnedRepo,
+  getAccessibleRepo,
   listVariables,
   upsertVariable,
 } from "@/lib/server/db";
@@ -18,6 +18,18 @@ import { rateLimit } from "@/lib/server/rate-limit";
 const ENVIRONMENTS = new Set(["development", "staging", "production"]);
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_.]*$/;
 const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/;
+
+function requireDecryptable(repoId: string, userId: string) {
+  const acc = getAccessibleRepo(repoId, userId);
+  if (!acc) throw new HttpError("Repository not found.", 404);
+  if (acc.access === "org") {
+    throw new HttpError(
+      "No repository key has been shared to your identity yet. Ask the owner to share it.",
+      403
+    );
+  }
+  return acc;
+}
 
 function target(req: Request, url: URL) {
   const branch = url.searchParams.get("branch") ?? "main";
@@ -38,9 +50,7 @@ export async function GET(
   try {
     const user = await requireUser();
     const { id } = await params;
-    if (!getOwnedRepo(id, user.id)) {
-      throw new HttpError("Repository not found.", 404);
-    }
+    requireDecryptable(id, user.id);
     const { branch, environment } = target(req, new URL(req.url));
     return json({ variables: listVariables(id, branch, environment) });
   } catch (err) {
@@ -63,9 +73,7 @@ export async function POST(
       );
     }
     const { id } = await params;
-    if (!getOwnedRepo(id, user.id)) {
-      throw new HttpError("Repository not found.", 404);
-    }
+    requireDecryptable(id, user.id);
     const body = await readJson(req);
     const branch = typeof body.branch === "string" ? body.branch : "main";
     const environment =
@@ -120,9 +128,7 @@ export async function DELETE(
     assertSameOrigin(req);
     const user = await requireUser();
     const { id } = await params;
-    if (!getOwnedRepo(id, user.id)) {
-      throw new HttpError("Repository not found.", 404);
-    }
+    requireDecryptable(id, user.id);
     const body = await readJson(req);
     const branch = typeof body.branch === "string" ? body.branch : "main";
     const environment =

@@ -15,6 +15,10 @@ export async function GET() {
         setup: Boolean(user.wrapped_vault_key),
         salt: user.vault_salt,
         wrappedVaultKey: user.wrapped_vault_key,
+        identity: {
+          publicKey: user.identity_public_key,
+          wrappedIdentityKey: user.identity_wrapped_private,
+        },
       },
     });
   } catch (err) {

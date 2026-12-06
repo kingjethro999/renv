@@ -6,7 +6,7 @@ import {
   readJson,
   requireUser,
 } from "@/lib/server/http";
-import { createRepo, listRepos } from "@/lib/server/db";
+import { createRepo, getMembership, getOrg, listAccessibleRepos } from "@/lib/server/db";
 import { rateLimit } from "@/lib/server/rate-limit";
 
 const WRAPPED_RE =
@@ -15,7 +15,7 @@ const WRAPPED_RE =
 export async function GET() {
   try {
     const user = await requireUser();
-    return json({ repositories: listRepos(user.id) });
+    return json({ repositories: listAccessibleRepos(user.id) });
   } catch (err) {
     return handle("repos.list", err);
   }
@@ -45,7 +45,18 @@ export async function POST(req: Request) {
     ) {
       throw new HttpError("Invalid wrapped repository key.", 400);
     }
-    const repo = createRepo({ ownerId: user.id, name, wrappedKey });
+    const orgId =
+      typeof body.orgId === "string" && body.orgId.length > 0
+        ? body.orgId
+        : null;
+    if (orgId) {
+      const org = getOrg(orgId);
+      const membership = org ? getMembership(orgId, user.id) : null;
+      if (!org || !membership) {
+        throw new HttpError("You are not a member of that organization.", 403);
+      }
+    }
+    const repo = createRepo({ ownerId: user.id, name, wrappedKey, orgId });
     return json({ repository: repo }, 201);
   } catch (err) {
     return handle("repos.create", err);

@@ -13,6 +13,7 @@ import {
   wrapRepoKey,
   clearVaultDek,
 } from "@/lib/vault";
+import { ensureIdentityPrivate } from "@/lib/identity";
 
 interface Me {
   user: { id: string; email: string | null; displayName: string | null };
@@ -24,6 +25,16 @@ interface Repo {
   name: string;
   slug: string;
   wrapped_key: string;
+  org_id: string | null;
+  access?: string;
+  created_at: string;
+}
+
+interface OrgListItem {
+  id: string;
+  name: string;
+  slug: string;
+  role: string;
   created_at: string;
 }
 
@@ -39,12 +50,21 @@ export default function AppHomePage() {
   const [busy, setBusy] = useState(false);
   const [repos, setRepos] = useState<Repo[]>([]);
   const [newName, setNewName] = useState("");
+  const [orgs, setOrgs] = useState<OrgListItem[]>([]);
+  const [newOrgName, setNewOrgName] = useState("");
 
   const loadRepos = useCallback(async () => {
     const res = await fetch("/api/repos");
     if (!res.ok) throw new Error("Could not load repositories.");
     const data = (await res.json()) as { repositories: Repo[] };
     setRepos(data.repositories);
+  }, []);
+
+  const loadOrgs = useCallback(async () => {
+    const res = await fetch("/api/organizations");
+    if (!res.ok) return;
+    const data = (await res.json()) as { organizations: OrgListItem[] };
+    setOrgs(data.organizations);
   }, []);
 
   useEffect(() => {
@@ -61,7 +81,9 @@ export default function AppHomePage() {
         if (cancelled) return;
         setMe(data);
         if (getVaultDek()) {
+          await ensureIdentityPrivate(getVaultDek()!).catch(() => null);
           await loadRepos();
+          await loadOrgs();
           if (!cancelled) setStage("ready");
         } else {
           setStage(data.vault.setup ? "unlock" : "setup");
@@ -76,12 +98,38 @@ export default function AppHomePage() {
     return () => {
       cancelled = true;
     };
-  }, [loadRepos, router]);
+  }, [loadRepos, loadOrgs, router]);
 
   const finishUnlock = async (dek: CryptoKey) => {
     setVaultDek(dek);
+    await ensureIdentityPrivate(dek).catch(() => null);
     await loadRepos();
+    await loadOrgs();
     setStage("ready");
+  };
+
+  const onCreateOrg = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOrgName.trim()) return;
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/organizations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newOrgName.trim() }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      if (!res.ok) throw new Error(data?.error ?? "Could not create organization.");
+      setNewOrgName("");
+      await loadOrgs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create organization.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const onSetup = async (e: React.FormEvent) => {
@@ -330,6 +378,69 @@ export default function AppHomePage() {
           </ul>
         )}
       </div>
+
+      <section aria-labelledby="orgs-heading" className="mt-12">
+        <h2 id="orgs-heading" className="title text-xl font-semibold text-ink">
+          Organizations
+        </h2>
+        <p className="mt-1 text-sm text-ink-2">
+          Group repositories and teammates. Membership alone does not
+          decrypt — repository keys are shared to each member&rsquo;s
+          identity from the repository page.
+        </p>
+
+        <form
+          onSubmit={onCreateOrg}
+          className="mt-4 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-end"
+        >
+          <div className="flex-1">
+            <label htmlFor="org-name" className="block text-sm font-medium text-ink">
+              New organization
+            </label>
+            <input
+              id="org-name"
+              value={newOrgName}
+              onChange={(e) => setNewOrgName(e.target.value)}
+              placeholder="Acme Inc"
+              maxLength={80}
+              className={inputClass}
+            />
+          </div>
+          <button type="submit" disabled={busy || !newOrgName.trim()} className={primaryClass}>
+            <Plus size={16} /> Create organization
+          </button>
+        </form>
+
+        <div className="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+          {orgs.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-ink-2">
+              No organizations yet. Create one to group repositories and
+              invite teammates.
+            </p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {orgs.map((org) => (
+                <li key={org.id}>
+                  <Link
+                    href={`/app/orgs/${org.id}`}
+                    className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/60"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium text-ink">
+                        {org.name}
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-xs text-ink-3">
+                        {org.slug} · role {org.role}
+                      </span>
+                    </span>
+                    <span className="font-mono text-xs text-ink-3">open</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

@@ -6,9 +6,14 @@ import {
   encryptField,
   fieldAad,
   generateDek,
+  generateIdentityKeyPair,
   setupVault,
   unlockVault,
+  unwrapForRecipient,
+  unwrapIdentityPrivate,
   unwrapRepoKey,
+  wrapForRecipient,
+  wrapIdentityPrivate,
   wrapRepoKey,
 } from "../src/lib/vault.ts";
 
@@ -43,5 +48,19 @@ await assert.rejects(() => decryptField(ct, repoDek2, fieldAad("repo-2", "main",
 const tampered = ct.slice(0, -2) + "AA";
 await assert.rejects(() => decryptField(tampered, repoDek2, aad));
 await assert.rejects(() => decryptField(ct, dek, aad));
+
+
+// Identity keypair + ECDH sharing roundtrip (A shares repo key with B).
+const idA = await generateIdentityKeyPair();
+const idB = await generateIdentityKeyPair();
+const wrappedPriv = await wrapIdentityPrivate(idA.privateKey, unlocked);
+const privA = await unwrapIdentityPrivate(wrappedPriv, unlocked);
+assert.ok(privA);
+const shareWrapped = await wrapForRecipient(repoDek, privA, idB.publicKeySpki);
+assert.match(shareWrapped, /^s1\$/);
+const repoKeyForB = await unwrapForRecipient(shareWrapped, idB.privateKey, idA.publicKeySpki);
+assert.equal(await decryptField(ct, repoKeyForB, aad), "postgres://secret-value");
+const idC = await generateIdentityKeyPair();
+await assert.rejects(() => unwrapForRecipient(shareWrapped, idC.privateKey, idA.publicKeySpki));
 
 console.log("vault crypto: all tests passed");

@@ -142,43 +142,151 @@ export async function unlockVault(
   );
 }
 
+const SHARE_AAD = "renv:share:v1";
+
+async function wrapRaw(
+  key: CryptoKey,
+  kek: CryptoKey,
+  prefix: "v1" | "s1",
+  aad?: string,
+  format: KeyFormat = "raw"
+): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const wrapped = await crypto.subtle.wrapKey(format, key, kek, {
+    name: "AES-GCM",
+    iv,
+    ...(aad ? { additionalData: enc.encode(aad) } : {}),
+  });
+  const { ct, tag } = splitTag(wrapped);
+  return [prefix, bytesToB64url(iv), bytesToB64url(tag), bytesToB64url(ct)].join("$");
+}
+
+async function unwrapRaw(
+  wrapped: string,
+  kek: CryptoKey,
+  usages: KeyUsage[],
+  aad?: string,
+  format: KeyFormat = "raw",
+  unwrappedAlg: AlgorithmIdentifier = { name: "AES-GCM" }
+): Promise<CryptoKey> {
+  const parts = wrapped.split("$");
+  if (parts.length !== 4 || (parts[0] !== "v1" && parts[0] !== "s1")) {
+    throw new Error("Invalid wrapped key format");
+  }
+  const [, ivB64, tagB64, ctB64] = parts;
+  const ct = b64urlToBytes(ctB64!);
+  const combined = new Uint8Array(ct.length + TAG_BYTES);
+  combined.set(ct);
+  combined.set(b64urlToBytes(tagB64!), ct.length);
+  return crypto.subtle.unwrapKey(
+    format,
+    combined,
+    kek,
+    {
+      name: "AES-GCM",
+      iv: b64urlToBytes(ivB64!),
+      ...(aad ? { additionalData: enc.encode(aad) } : {}),
+    },
+    unwrappedAlg,
+    false,
+    usages
+  );
+}
+
 /** Wrap a repository DEK under the vault DEK. Format: v1$iv$tag$ct */
 export async function wrapRepoKey(
   repoDek: CryptoKey,
   vaultDek: CryptoKey
 ): Promise<string> {
-  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-  const wrapped = await crypto.subtle.wrapKey(
-    "raw",
-    repoDek,
-    vaultDek,
-    { name: "AES-GCM", iv }
-  );
-  const { ct, tag } = splitTag(wrapped);
-  return ["v1", bytesToB64url(iv), bytesToB64url(tag), bytesToB64url(ct)].join("$");
+  return wrapRaw(repoDek, vaultDek, "v1");
 }
 
 export async function unwrapRepoKey(
   wrapped: string,
   vaultDek: CryptoKey
 ): Promise<CryptoKey> {
-  const parts = wrapped.split("$");
-  if (parts.length !== 4 || parts[0] !== "v1") {
-    throw new Error("Invalid wrapped repository key format");
-  }
-  const [, ivB64, tagB64, ctB64] = parts;
-  const combined = new Uint8Array(b64urlToBytes(ctB64!).length + TAG_BYTES);
-  combined.set(b64urlToBytes(ctB64!));
-  combined.set(b64urlToBytes(tagB64!), combined.length - TAG_BYTES);
-  return crypto.subtle.unwrapKey(
-    "raw",
-    combined,
-    vaultDek,
-    { name: "AES-GCM", iv: b64urlToBytes(ivB64!) },
-    { name: "AES-GCM" },
-    false,
-    ["encrypt", "decrypt"]
+  return unwrapRaw(wrapped, vaultDek, ["encrypt", "decrypt"]);
+}
+
+/* ---------- identity keys (ECDH P-256) ----------
+ * A per-user identity keypair is generated at vault setup. The public
+ * key (SPKI, base64url) is stored server-side; the private key is
+ * wrapped by the vault DEK and never leaves the device unwrapped.
+ * Sharing a repo key = ECDH-derive a one-off AES key with the
+ * recipient's public key and wrap the repo DEK under it
+ * (format s1$iv$tag$ct, AAD-bound to renv:share:v1).
+ */
+
+export async function generateIdentityKeyPair(): Promise<{
+  publicKeySpki: string;
+  privateKey: CryptoKey;
+}> {
+  const pair = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveKey", "deriveBits"]
   );
+  const spki = await crypto.subtle.exportKey("spki", pair.publicKey);
+  return {
+    publicKeySpki: bytesToB64url(new Uint8Array(spki)),
+    privateKey: pair.privateKey,
+  };
+}
+
+export async function wrapIdentityPrivate(
+  privateKey: CryptoKey,
+  vaultDek: CryptoKey
+): Promise<string> {
+  return wrapRaw(privateKey, vaultDek, "v1", undefined, "pkcs8");
+}
+
+export async function unwrapIdentityPrivate(
+  wrapped: string,
+  vaultDek: CryptoKey
+): Promise<CryptoKey> {
+  return unwrapRaw(wrapped, vaultDek, ["deriveKey", "deriveBits"], undefined, "pkcs8", {
+    name: "ECDH",
+    namedCurve: "P-256",
+  } as EcKeyAlgorithm);
+}
+
+async function deriveSharedKey(
+  ownPrivate: CryptoKey,
+  peerPublicSpkiB64: string
+): Promise<CryptoKey> {
+  const peer = await crypto.subtle.importKey(
+    "spki",
+    b64urlToBytes(peerPublicSpkiB64),
+    { name: "ECDH", namedCurve: "P-256" },
+    false,
+    []
+  );
+  return crypto.subtle.deriveKey(
+    { name: "ECDH", public: peer },
+    ownPrivate,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["wrapKey", "unwrapKey"]
+  );
+}
+
+/** Wrap a key for a recipient identity. Format: s1$iv$tag$ct */
+export async function wrapForRecipient(
+  key: CryptoKey,
+  ownPrivate: CryptoKey,
+  peerPublicSpkiB64: string
+): Promise<string> {
+  const shared = await deriveSharedKey(ownPrivate, peerPublicSpkiB64);
+  return wrapRaw(key, shared, "s1", SHARE_AAD);
+}
+
+export async function unwrapForRecipient(
+  wrapped: string,
+  ownPrivate: CryptoKey,
+  peerPublicSpkiB64: string
+): Promise<CryptoKey> {
+  const shared = await deriveSharedKey(ownPrivate, peerPublicSpkiB64);
+  return unwrapRaw(wrapped, shared, ["encrypt", "decrypt"], SHARE_AAD);
 }
 
 export const fieldAad = (
@@ -240,4 +348,15 @@ export function getVaultDek(): CryptoKey | null {
 
 export function clearVaultDek(): void {
   memoryDek = null;
+  memoryIdentityPrivate = null;
+}
+
+let memoryIdentityPrivate: CryptoKey | null = null;
+
+export function setIdentityPrivate(key: CryptoKey | null): void {
+  memoryIdentityPrivate = key;
+}
+
+export function getIdentityPrivate(): CryptoKey | null {
+  return memoryIdentityPrivate;
 }

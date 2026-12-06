@@ -20,7 +20,14 @@ const SESSION_DAYS = 30;
 
 export type SessionUser = Pick<
   UserRow,
-  "id" | "firebase_uid" | "email" | "display_name" | "vault_salt" | "wrapped_vault_key"
+  | "id"
+  | "firebase_uid"
+  | "email"
+  | "display_name"
+  | "vault_salt"
+  | "wrapped_vault_key"
+  | "identity_public_key"
+  | "identity_wrapped_private"
 >;
 
 export async function createSession(userId: string): Promise<void> {
@@ -48,6 +55,8 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     display_name: row.display_name,
     vault_salt: row.vault_salt,
     wrapped_vault_key: row.wrapped_vault_key,
+    identity_public_key: row.identity_public_key,
+    identity_wrapped_private: row.identity_wrapped_private,
   };
 }
 

@@ -31,13 +31,19 @@ ciphertext it cannot decrypt. Canonical installers live in `install.sh` and
 | Dependency audit | `npm audit` |
 | Local stack (Postgres + Redis) | `docker compose up -d` |
 | Activate hooks (once per clone) | `./scripts/setup-hooks.sh` |
+| Vault crypto tests | `node scripts/test_vault.mjs` |
 
 ## Layout
 
 ```
 src/app            Next.js App Router pages (landing, auth, product)
+src/app/app        Authenticated app: vault gate, repositories, variables
+src/app/api        API routes (session exchange, vault, repos, variables)
+src/app/login      Sign-in (password, Google/GitHub OAuth, email link)
 src/components     UI components (landing sections, auth, product shell)
-src/lib            Firebase client, auth helpers, shared utilities
+src/lib            Firebase client, vault crypto, shared utilities
+src/lib/server     SQLite store, hashed sessions, guards, rate limits
+src/proxy.ts       Edge cookie-presence gate for /app and /login
 scripts            version_bump.py engine + its tests, repository tooling
 docs               security-model, architecture, cli-spec, roadmap
 .githooks          committed pre-commit hook (version bump)
@@ -93,6 +99,10 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
 - Recovery: recovery phrase + threshold recovery administrators + trusted
   devices. Never a platform-held master key.
 - Auth is Firebase (email/password, passwordless email link, GitHub, Google).
+  Server sessions are opaque tokens hashed with SHA-256 at rest (zelthia
+  pattern); mutations require same-origin + JSON content-type; auth and
+  vault endpoints are rate-limited. CSP + framing headers ship via
+  next.config; /app is gated at the edge (src/proxy.ts) and in layout.
   Firebase identity is **not** the encryption key; password-derived keys
   (Argon2id) and device keys unlock secrets locally.
 - Never commit `.env` files, service-account JSON, or private keys. The

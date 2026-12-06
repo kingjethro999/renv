@@ -138,6 +138,16 @@ The pre-commit hook mirrors the new version into `package.json` and
 ./scripts/setup-hooks.sh
 ```
 
+### Auth and vault (local)
+
+Sign-in uses Firebase (configured via the `NEXT_PUBLIC_FIREBASE_*` values in
+`.env.local` — a real test account is required for end-to-end verification).
+After signing in, set a separate vault passphrase: it derives (PBKDF2) the
+key that wraps your vault key in the browser. The server stores only the
+salt, wrapped keys, and ciphertext (`data/renv.db`, SQLite, gitignored) —
+never passphrases or values in plaintext. Run `node scripts/test_vault.mjs`
+for the crypto roundtrip tests.
+
 CI runs `python3 scripts/version_bump.py --check`. Merge commits do not bump.
 `RENV_NO_BUMP=1` skips a throwaway local commit.
 

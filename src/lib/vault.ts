@@ -1,0 +1,243 @@
+/**
+ * Renv vault cryptography — client-side only (WebCrypto).
+ *
+ * Zero-retention model (adapted from zelthia's split-key envelope):
+ * - A vault passphrase derives a KEK via PBKDF2-HMAC-SHA256 (600k iters,
+ *   the strongest KDF native to WebCrypto; Argon2id needs WASM).
+ * - The KEK wraps a random 256-bit vault DEK. Only the salt + wrapped DEK
+ *   ever leave the device (server stores those blobs, never keys).
+ * - Each repository has its own DEK, wrapped by the vault DEK.
+ * - Variable values are AES-256-GCM fields `enc:v1$iv$tag$ct` with AAD
+ *   binding ciphertext to repo/branch/environment/name.
+ * Keys live only in this module's memory — never localStorage/session.
+ */
+
+const PBKDF2_ITERATIONS = 600_000;
+const IV_BYTES = 12;
+const TAG_BYTES = 16;
+
+function bytesToB64url(bytes: Uint8Array): string {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+function b64urlToBytes(value: string): Uint8Array<ArrayBuffer> {
+  const b64 = value.replaceAll("-", "+").replaceAll("_", "/");
+  const padded = b64.padEnd(Math.ceil(b64.length / 4) * 4, "=");
+  const bin = atob(padded);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+export function generateSalt(): string {
+  return bytesToB64url(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+async function deriveKek(
+  passphrase: string,
+  saltB64url: string
+): Promise<CryptoKey> {
+  const base = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: b64urlToBytes(saltB64url),
+      iterations: PBKDF2_ITERATIONS,
+      hash: "SHA-256",
+    },
+    base,
+    256
+  );
+  return crypto.subtle.importKey(
+    "raw",
+    bits,
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt", "wrapKey", "unwrapKey"]
+  );
+}
+
+export async function generateDek(): Promise<CryptoKey> {
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  return crypto.subtle.importKey(
+    "raw",
+    raw,
+    { name: "AES-GCM" },
+    true,
+    ["encrypt", "decrypt", "wrapKey", "unwrapKey"]
+  );
+}
+
+function splitTag(combined: ArrayBuffer): { ct: Uint8Array; tag: Uint8Array } {
+  const bytes = new Uint8Array(combined);
+  return {
+    ct: bytes.subarray(0, bytes.length - TAG_BYTES),
+    tag: bytes.subarray(bytes.length - TAG_BYTES),
+  };
+}
+
+/** Wrap the vault DEK under a passphrase-derived KEK. Format: v1$salt$iv$tag$ct */
+export async function setupVault(passphrase: string): Promise<{
+  salt: string;
+  wrappedVaultKey: string;
+  dek: CryptoKey;
+}> {
+  const salt = generateSalt();
+  const kek = await deriveKek(passphrase, salt);
+  const dek = await generateDek();
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const wrapped = await crypto.subtle.wrapKey(
+    "raw",
+    dek,
+    kek,
+    { name: "AES-GCM", iv }
+  );
+  const { ct, tag } = splitTag(wrapped);
+  const wrappedVaultKey = [
+    "v1",
+    salt,
+    bytesToB64url(iv),
+    bytesToB64url(tag),
+    bytesToB64url(ct),
+  ].join("$");
+  return { salt, wrappedVaultKey, dek };
+}
+
+/** Unwrap the vault DEK with a passphrase. Throws on wrong passphrase. */
+export async function unlockVault(
+  passphrase: string,
+  wrappedVaultKey: string
+): Promise<CryptoKey> {
+  const parts = wrappedVaultKey.split("$");
+  if (parts.length !== 5 || parts[0] !== "v1") {
+    throw new Error("Invalid wrapped vault key format");
+  }
+  const [, salt, ivB64, tagB64, ctB64] = parts;
+  const kek = await deriveKek(passphrase, salt!);
+  const combined = new Uint8Array(b64urlToBytes(ctB64!).length + TAG_BYTES);
+  combined.set(b64urlToBytes(ctB64!));
+  combined.set(b64urlToBytes(tagB64!), combined.length - TAG_BYTES);
+  return crypto.subtle.unwrapKey(
+    "raw",
+    combined,
+    kek,
+    { name: "AES-GCM", iv: b64urlToBytes(ivB64!) },
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt", "wrapKey", "unwrapKey"]
+  );
+}
+
+/** Wrap a repository DEK under the vault DEK. Format: v1$iv$tag$ct */
+export async function wrapRepoKey(
+  repoDek: CryptoKey,
+  vaultDek: CryptoKey
+): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const wrapped = await crypto.subtle.wrapKey(
+    "raw",
+    repoDek,
+    vaultDek,
+    { name: "AES-GCM", iv }
+  );
+  const { ct, tag } = splitTag(wrapped);
+  return ["v1", bytesToB64url(iv), bytesToB64url(tag), bytesToB64url(ct)].join("$");
+}
+
+export async function unwrapRepoKey(
+  wrapped: string,
+  vaultDek: CryptoKey
+): Promise<CryptoKey> {
+  const parts = wrapped.split("$");
+  if (parts.length !== 4 || parts[0] !== "v1") {
+    throw new Error("Invalid wrapped repository key format");
+  }
+  const [, ivB64, tagB64, ctB64] = parts;
+  const combined = new Uint8Array(b64urlToBytes(ctB64!).length + TAG_BYTES);
+  combined.set(b64urlToBytes(ctB64!));
+  combined.set(b64urlToBytes(tagB64!), combined.length - TAG_BYTES);
+  return crypto.subtle.unwrapKey(
+    "raw",
+    combined,
+    vaultDek,
+    { name: "AES-GCM", iv: b64urlToBytes(ivB64!) },
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+export const fieldAad = (
+  repoId: string,
+  branch: string,
+  environment: string,
+  name: string
+): string => `renv:v1:repo:${repoId}:${branch}:${environment}:${name}`;
+
+/** Encrypt a variable value. Format: enc:v1$iv$tag$ct (base64url parts). */
+export async function encryptField(
+  plaintext: string,
+  dek: CryptoKey,
+  aad: string
+): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const combined = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: enc.encode(aad) },
+    dek,
+    enc.encode(plaintext)
+  );
+  const { ct, tag } = splitTag(combined);
+  return `enc:v1$${bytesToB64url(iv)}$${bytesToB64url(tag)}$${bytesToB64url(ct)}`;
+}
+
+export async function decryptField(
+  encoded: string,
+  dek: CryptoKey,
+  aad: string
+): Promise<string> {
+  const parts = encoded.split("$");
+  if (parts.length !== 4 || parts[0] !== "enc:v1") {
+    throw new Error("Invalid encrypted field format");
+  }
+  const [, ivB64, tagB64, ctB64] = parts;
+  const ct = b64urlToBytes(ctB64!);
+  const combined = new Uint8Array(ct.length + TAG_BYTES);
+  combined.set(ct);
+  combined.set(b64urlToBytes(tagB64!), ct.length);
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64urlToBytes(ivB64!), additionalData: enc.encode(aad) },
+    dek,
+    combined
+  );
+  return dec.decode(plain);
+}
+
+/* ---------- in-memory vault session (never persisted) ---------- */
+
+let memoryDek: CryptoKey | null = null;
+
+export function setVaultDek(dek: CryptoKey): void {
+  memoryDek = dek;
+}
+
+export function getVaultDek(): CryptoKey | null {
+  return memoryDek;
+}
+
+export function clearVaultDek(): void {
+  memoryDek = null;
+}

@@ -37,12 +37,13 @@ ciphertext it cannot decrypt. Canonical installers live in `install.sh` and
 
 ```
 src/app            Next.js App Router pages (landing, auth, product)
-src/app/app        Authenticated app: vault gate, repositories, variables
+src/app/app        Authenticated app: vault gate, repositories, organizations, variables
 src/app/api        API routes (session exchange, vault, repos, variables)
 src/app/login      Sign-in (password, Google/GitHub OAuth, email link)
 src/components     UI components (landing sections, auth, product shell)
 src/lib            Firebase client, vault crypto, shared utilities
 src/lib/server     SQLite store, hashed sessions, guards, rate limits
+src/lib/identity.ts Identity-key bootstrap (generate/unwrap own keypair)
 src/proxy.ts       Edge cookie-presence gate for /app and /login
 scripts            version_bump.py engine + its tests, repository tooling
 docs               security-model, architecture, cli-spec, roadmap

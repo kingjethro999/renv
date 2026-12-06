@@ -81,6 +81,21 @@ Variable-level granularity means a reviewer can see that `STRIPE_SECRET_KEY`
 changed, who proposed it, and why — without holding a key that decrypts the
 production value.
 
+## Sharing (v1: identity keys + per-recipient wrapping)
+
+- Each user generates an ECDH P-256 identity keypair at vault setup. The
+  public key (SPKI) is stored server-side; the private key is wrapped by
+  the vault DEK (PKCS#8, AES-256-GCM) and never leaves the device unwrapped.
+- To share a repository, the owner ECDH-derives a one-off AES key with the
+  recipient's public key and wraps the repository DEK under it
+  (`s1$iv$tag$ct`, AAD `renv:share:v1`). The server stores only that blob.
+- Organization membership alone grants **no** decryption. A member can see
+  repository metadata (as an org member) but variables stay server-denied
+  (403) until a share exists for their identity — access is cryptographic,
+  not a visibility toggle.
+- Revoking a share deletes the grantee's wrapped key. As with all
+  revocation here, plaintext already downloaded cannot be recalled.
+
 ## Revocation and rotation
 
 Removing a collaborator:

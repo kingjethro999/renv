@@ -10,11 +10,11 @@ is the detailed history.
 | --- | --- | --- |
 | 1 | Landing page | In progress |
 | 2 | Auth pages (Firebase: email/password, passwordless link, GitHub, Google) | Built — end-to-end pending a real test sign-in |
-| 3 | Dashboard: organizations, repositories, file/variable views | In progress (single-user repositories + encrypted variables built; organizations next) |
-| 4 | Client-side encryption + hybrid key hierarchy | Built v1 (vault passphrase → wrapped vault DEK → per-repository DEKs, AES-256-GCM); org/device hierarchy next |
+| 3 | Dashboard: organizations, repositories, file/variable views | In progress (repositories, variables, organizations built; multi-file views next) |
+| 4 | Client-side encryption + hybrid key hierarchy | Built v1 (vault DEK → per-repo DEKs + per-user ECDH identity sharing, AES-256-GCM); org/device hierarchy next |
 | 5 | CLI: `init`, `pull`, `push`, `diff`, `log`, `rollback`, `run` | Planned |
 | 6 | Branches × environments, commits UI | Planned |
-| 7 | Collaborators + IAM-style policies | Planned |
+| 7 | Collaborators + IAM-style policies | Built v1 (org membership + per-repository ECDH key shares); IAM policy engine next |
 | 8 | Pull requests and reviews for configuration | Planned |
 | 9 | Agent skill publication (`skills/renv/`) | Planned |
 | 10 | Audit log hardening | Planned |

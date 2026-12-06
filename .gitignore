@@ -41,6 +41,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local database (sqlite dev store; contents are ciphertext + wrapped keys only)
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

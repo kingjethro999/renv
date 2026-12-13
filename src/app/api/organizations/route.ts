@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     const body = await readJson(req);
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (name.length < 1 || name.length > 80) {
-      throw new HttpError("Organization name must be 1–80 characters.", 400);
+      throw new HttpError("Organization name must be 1 to 80 characters.", 400);
     }
     const org = createOrg(user.id, name);
     addAudit({ userId: user.id, repoId: null, action: "org.create" });

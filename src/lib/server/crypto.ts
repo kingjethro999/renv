@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-/** SHA-256 hex digest — used for session tokens at rest (zelthia pattern). */
+/** SHA-256 hex digest used for session tokens at rest. */
 export const sha256Hex = (value: string): string =>
   createHash("sha256").update(value, "utf8").digest("hex");
 

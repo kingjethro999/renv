@@ -12,7 +12,7 @@ import {
  * App session (zelthia pattern, adapted): the cookie carries an opaque
  * random token; the database stores ONLY sha256(token). Firebase proves
  * identity at exchange time; this cookie is the day-to-day authority.
- * No key material ever travels in the cookie — vault keys are derived
+ * No key material ever travels in the cookie; vault keys are derived
  * client-side and never reach the server.
  */
 export const SESSION_COOKIE = "renv_session";

@@ -1,5 +1,5 @@
 /**
- * Renv vault cryptography — client-side only (WebCrypto).
+ * Renv vault cryptography, client-side only (WebCrypto).
  *
  * Zero-retention model (adapted from zelthia's split-key envelope):
  * - A vault passphrase derives a KEK via PBKDF2-HMAC-SHA256 (600k iters,
@@ -9,7 +9,7 @@
  * - Each repository has its own DEK, wrapped by the vault DEK.
  * - Variable values are AES-256-GCM fields `enc:v1$iv$tag$ct` with AAD
  *   binding ciphertext to repo/branch/environment/name.
- * Keys live only in this module's memory — never localStorage/session.
+ * Keys live only in this module's memory, never in localStorage or session.
  */
 
 const PBKDF2_ITERATIONS = 600_000;

@@ -15,7 +15,7 @@ const WRAPPED_RE =
 
 /**
  * Stores the user's vault salt + wrapped vault key. The server never
- * sees the passphrase, the derived KEK, or the unwrapped DEK —
+ * sees the passphrase, the derived KEK, or the unwrapped DEK:
  * zero-retention by construction.
  */
 export async function POST(req: Request) {

@@ -13,7 +13,7 @@ import { createSession, destroySession } from "@/lib/server/session";
 
 /**
  * Exchange a verified Firebase ID token for an app session cookie.
- * The database stores only sha256(token) — see lib/server/session.ts.
+ * The database stores only sha256(token); see lib/server/session.ts.
  */
 export async function POST(req: Request) {
   try {

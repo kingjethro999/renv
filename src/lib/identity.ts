@@ -20,7 +20,7 @@ interface MeIdentityResponse {
  * Ensure this device has the user's identity private key in memory:
  * unwraps the server-stored wrapped blob with the vault DEK, or
  * generates a fresh keypair (first unlock) and stores its wrapped form.
- * Returns null when the vault is locked or setup could not complete —
+ * Returns null when the vault is locked or setup could not complete;
  * sharing features check for null and disable themselves honestly.
  */
 export async function ensureIdentityPrivate(

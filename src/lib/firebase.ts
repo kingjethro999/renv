@@ -143,7 +143,7 @@ export async function sendMagicLink(email: string): Promise<void> {
   try {
     window.localStorage.setItem(EMAIL_LINK_KEY, email);
   } catch {
-    /* private mode — completion will prompt */
+    /* private mode: completion will prompt */
   }
 }
 

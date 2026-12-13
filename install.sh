@@ -41,7 +41,7 @@ trap 'rm -rf "$tmp_dir"' EXIT INT TERM
 
 echo "Downloading $asset from github.com/$REPO ..."
 if ! curl -fsSL "$url" -o "$tmp_dir/$asset"; then
-  fail "could not download $asset. No release binary may be published yet — see https://github.com/${REPO}/releases or build from source."
+  fail "could not download $asset. No release binary may be published yet; see https://github.com/${REPO}/releases or build from source."
 fi
 
 if curl -fsSL "$url.sha256" -o "$tmp_dir/$asset.sha256" 2>/dev/null; then

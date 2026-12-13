@@ -10,7 +10,7 @@ import { createRepo, getMembership, getOrg, listAccessibleRepos } from "@/lib/se
 import { rateLimit } from "@/lib/server/rate-limit";
 
 const WRAPPED_RE =
-  /^v1\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/;
+  /^v1\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/;
 
 export async function GET() {
   try {
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const wrappedKey = body.wrappedKey;
     if (name.length < 1 || name.length > 80) {
-      throw new HttpError("Repository name must be 1–80 characters.", 400);
+      throw new HttpError("Repository name must be 1 to 80 characters.", 400);
     }
     if (
       typeof wrappedKey !== "string" ||

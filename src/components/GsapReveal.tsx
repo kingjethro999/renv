@@ -5,19 +5,22 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 /**
- * One-shot GSAP entrance for product windows: rise 24px + fade when the
- * block first enters the viewport. Content is visible by default (no-JS
- * and pre-hydration safe); reduced motion skips the effect entirely.
- * Reserved for product surfaces — text blocks render plainly.
+ * One-shot GSAP entrance that never traps elements invisible: elements already
+ * in or above the viewport stay visible immediately; below-the-fold sections
+ * rise and settle once on entry using exponential ease-out.
  */
 export function GsapReveal({
   children,
   className,
-  y = 24,
+  y = 20,
+  delay = 0,
+  scale = 1,
 }: {
   children: ReactNode;
   className?: string;
   y?: number;
+  delay?: number;
+  scale?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -26,22 +29,35 @@ export function GsapReveal({
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92) {
+      return;
+    }
+
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { opacity: 0, y },
+        { opacity: 0, y, scale },
         {
           opacity: 1,
           y: 0,
-          duration: 0.7,
+          scale: 1,
+          duration: 0.65,
+          delay,
           ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 90%",
+            once: true,
+          },
         }
       );
     }, el);
+
     return () => ctx.revert();
-  }, [y]);
+  }, [y, delay, scale]);
 
   return (
     <div ref={ref} className={className}>

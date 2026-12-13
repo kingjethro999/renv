@@ -11,12 +11,12 @@ import { rateLimit } from "@/lib/server/rate-limit";
 
 const SPKI_RE = /^[A-Za-z0-9_-]{80,400}$/;
 const WRAPPED_RE =
-  /^v1\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/;
+  /^v1\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/;
 
 /**
  * Stores the user's ECDH identity public key and its vault-wrapped
  * private key. The private key itself never reaches the server
- * unwrapped — only the wrapped blob (decryptable solely by the vault).
+ * unwrapped; only the wrapped blob (decryptable solely by the vault) is sent.
  */
 export async function POST(req: Request) {
   try {

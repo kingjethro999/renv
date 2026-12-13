@@ -1,27 +1,39 @@
 "use client";
 
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { useEffect, type ReactNode } from "react";
 
 /**
- * Lenis smooth scrolling (darkroomengineering/lenis).
- * Disabled entirely under prefers-reduced-motion. Anchor links are
- * handled by Lenis' anchors option so in-page navigation stays smooth.
+ * Lenis smooth scrolling synchronized to GSAP's ticker and ScrollTrigger.
+ * Disabled completely under prefers-reduced-motion.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
-    const lenis = new Lenis({ lerp: 0.11, anchors: true });
-    let raf = 0;
-    const loop = (time: number) => {
-      lenis.raf(time);
-      raf = requestAnimationFrame(loop);
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = new Lenis({
+      lerp: 0.1,
+      smoothWheel: true,
+      anchors: true,
+    });
+
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const update = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    raf = requestAnimationFrame(loop);
+
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+
     return () => {
-      cancelAnimationFrame(raf);
+      gsap.ticker.remove(update);
       lenis.destroy();
     };
   }, []);

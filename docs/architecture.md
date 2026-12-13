@@ -78,7 +78,7 @@ renv push -m "first configuration"
   (rate limits, sessions support). Local development via Docker Compose.
 - **CLI**: `renv` binary distributed by `install.sh` / `install.ps1` from
   GitHub Releases. Implementation language is an open decision (see roadmap).
-- **Agent skill**: `skills/renv/` — versioned instructions so coding agents
+- **Agent skill**: `skills/renv/` holds versioned instructions so coding agents
   can install the CLI and operate it safely inside least-privilege bounds.
 
 ## Phase order

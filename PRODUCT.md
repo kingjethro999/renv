@@ -83,11 +83,11 @@ Netlify, AWS, Docker) come after the core sync loop.
 
 ## Product Principles
 
-1. Private by default, encrypted always — the server never sees plaintext.
+1. Private by default, encrypted always: the server never sees plaintext.
 2. Configuration changes are code changes: diffed, reviewed, committed, reversible.
-3. Least privilege by policy — see names without decrypting values when granted.
-4. Frictionless sync — one command from chat chaos to a trusted file on disk.
-5. Honest security — state plainly what revocation and recovery can and cannot do.
+3. Least privilege by policy: see names without decrypting values when granted.
+4. Frictionless sync: one command from chat chaos to a trusted file on disk.
+5. Honest security: state plainly what revocation and recovery can and cannot do.
 
 ## Accessibility & Inclusion
 

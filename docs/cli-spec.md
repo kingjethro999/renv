@@ -42,7 +42,7 @@ renv logout                   Remove device enrollment locally
 - `.env`, `.env.*` (excluding `.env.example` templates by default)
 - `*.json`, `*.yaml` / `*.yml`, `*.toml`, `*.ini` config files
 - `docker-compose.yml`, `Dockerfile` env blocks
-- certificates and private keys (`*.pem`, `*.key`) — flagged, never silent
+- certificates and private keys (`*.pem`, `*.key`), flagged and never silent
 
 Detection presents a selection list. Nothing uploads automatically: the user
 confirms files, repository, branch, and environment. Ordinary source files are

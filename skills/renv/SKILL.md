@@ -1,6 +1,6 @@
 ---
 name: renv
-description: Install and use the Renv CLI (renv) — a private, zero-knowledge, Git-style platform for environment variables and configuration files. Use when a project needs configuration synced securely across teammates, branches, or environments; when secrets are being shared through chat; when a workspace should bind to a remote renv repository; or when the user asks to pull, push, diff, branch, or roll back environment configuration with `renv`.
+description: Install and use the Renv CLI (renv), a private, zero-knowledge, Git-style platform for environment variables and configuration files. Use when a project needs configuration synced securely across teammates, branches, or environments; when secrets are being shared through chat; when a workspace should bind to a remote renv repository; or when the user asks to pull, push, diff, branch, or roll back environment configuration with `renv`.
 ---
 
 # Renv
@@ -28,7 +28,7 @@ published and install to `~/.local/bin` (or `%LOCALAPPDATA%\Programs\Renv`).
 
 ## Authenticate (human in the loop)
 
-`renv login` opens a browser/device flow. The human must complete it — never
+`renv login` opens a browser/device flow. The human must complete it: never
 fabricate tokens, never ask the user to paste secrets or tokens into chat, and
 never store credentials in project files.
 
@@ -68,14 +68,14 @@ renv run -- npm run dev   # inject values into a process; no plaintext files
 - Check `renv diff` before `renv push`; show the user the summary (names and
   structure, not values) before uploading.
 - If decryption fails for a variable, report its name and the permission
-  needed — do not work around the cryptography.
+  needed; do not work around the cryptography.
 
 ## Troubleshooting
 
-- `renv: command not found` — the install directory is not on PATH; the
+- `renv: command not found`: the install directory is not on PATH; the
   installer prints the exact fix.
-- Permission errors on a variable — the current device was not wrapped that
+- Permission errors on a variable: the current device was not wrapped that
   key. Ask the repository owner to grant access; do not retry blindly.
-- Drift warnings — run `renv diff`, then pull or push deliberately. Never
+- Drift warnings: run `renv diff`, then pull or push deliberately. Never
   overwrite remote production configuration without showing the diff summary
   to the user first.

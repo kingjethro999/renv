@@ -31,7 +31,7 @@ render but sign-in is disabled with a clear message.
 ## Commits
 
 Every coherent change gets its own commit. A feature is not one commit when it
-contains a fix, a refactor, and a test — those are three commits. History must
+contains a fix, a refactor, and a test, those are three separate commits. History must
 be readable and revertible hunk by hunk.
 
 Format:

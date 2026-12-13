@@ -65,14 +65,14 @@ respect the privacy and security of the reporter of any incident.
 Community leaders will follow these Community Impact Guidelines in determining
 the consequences for any action they deem in violation of this Code of Conduct:
 
-1. **Correction** — a private, written warning, with clarity around the
+1. **Correction**: a private, written warning, with clarity around the
    nature of the violation and an explanation of why the behavior was
    inappropriate.
-2. **Warning** — a warning with consequences for continued behavior. No
+2. **Warning**: a warning with consequences for continued behavior. No
    interaction with the people involved for a specified period of time.
-3. **Temporary ban** — a temporary ban from any sort of interaction or public
+3. **Temporary ban**: a temporary ban from any sort of interaction or public
    communication with the community for a specified period of time.
-4. **Permanent ban** — a permanent ban from any sort of public interaction
+4. **Permanent ban**: a permanent ban from any sort of public interaction
    within the community.
 
 ## Attribution

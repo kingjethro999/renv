@@ -72,13 +72,13 @@ API access tokens authorize access to ciphertext. Decryption requires keys.
 ## Permissions
 
 IAM-style policies decide who may list, decrypt, modify, approve, or
-administer — scoped by organization, repository, branch, environment, file,
+administer, scoped by organization, repository, branch, environment, file,
 or variable. Policies are enforced twice: the API checks them before serving
 ciphertext, and the cryptography ensures only wrapped-key holders can read
 values. Explicit deny wins over allow. Every decision is audit-logged.
 
 Variable-level granularity means a reviewer can see that `STRIPE_SECRET_KEY`
-changed, who proposed it, and why — without holding a key that decrypts the
+changed, who proposed it, and why, without holding a key that decrypts the
 production value.
 
 ## Sharing (v1: identity keys + per-recipient wrapping)
@@ -91,7 +91,7 @@ production value.
   (`s1$iv$tag$ct`, AAD `renv:share:v1`). The server stores only that blob.
 - Organization membership alone grants **no** decryption. A member can see
   repository metadata (as an org member) but variables stay server-denied
-  (403) until a share exists for their identity — access is cryptographic,
+  (403) until a share exists for their identity; access is cryptographic,
   not a visibility toggle.
 - Revoking a share deletes the grantee's wrapped key. As with all
   revocation here, plaintext already downloaded cannot be recalled.

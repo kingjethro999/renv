@@ -36,10 +36,10 @@
       "mono": { "displayName": "Mono", "purpose": "All evidentiary text: variable names, commands, paths, counts; tabular numerals where values align." }
     },
     "shadows": [
-      { "name": "card", "value": "none", "purpose": "Borderless-by-design resting state for cards and product windows (--shadow-card)." },
-      { "name": "lift", "value": "none", "purpose": "Hover elevation is intentionally absent (--shadow-lift); state is shown by fill and border changes." },
-      { "name": "pop", "value": "0 8px 30px rgb(0 0 0 / 0.18)", "purpose": "Defined (--shadow-pop) but applied by no shipped component; reserved for a future overlay." },
-      { "name": "deny-inset-ring", "value": "inset 0 0 0 1px #09090b", "purpose": "The one shipped shadow: simulates a border on the selected deny segment in the Access policy table." }
+      { "name": "card", "value": "none", "purpose": "Resting elevation token (--shadow-card)." },
+      { "name": "lift", "value": "none", "purpose": "Hover elevation token (--shadow-lift); state uses fill, border, and fine-pointer spotlight." },
+      { "name": "pop", "value": "0 12px 36px rgb(0 0 0 / 0.14)", "purpose": "Overlay shadow token (--shadow-pop)." },
+      { "name": "deny-inset-ring", "value": "inset 0 0 0 1px #09090b", "purpose": "Simulates a border on the selected deny segment in the Access policy table." }
     ],
     "motion": [
       { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Entrance reveal easing (--ease-out-expo)." },
@@ -128,46 +128,40 @@
       "kind": "custom",
       "refersTo": "terminal-window",
       "description": "Dark CLI frame: night fill, night-line rules, mint prompt glyphs; reserved for literal terminals and the footer.",
-      "html": "<div class=\"ds-term\"><div class=\"ds-term-head\"><span class=\"ds-term-dots\"><span class=\"ds-dot\"></span><span class=\"ds-dot\"></span><span class=\"ds-dot ds-dot-mint\"></span></span><span class=\"ds-term-path\">~/projects/backend</span><span class=\"ds-term-tag\">.renv bound</span></div><div class=\"ds-term-body\"><p><span class=\"ds-prompt\">$ </span><span class=\"ds-cmd\">renv pull</span></p><p class=\"ds-out\"><span class=\"ds-arrow\">→ </span>acme/backend · main · production — 12 variables decrypted on this device</p></div></div>",
+      "html": "<div class=\"ds-term\"><div class=\"ds-term-head\"><span class=\"ds-term-dots\"><span class=\"ds-dot\"></span><span class=\"ds-dot\"></span><span class=\"ds-dot ds-dot-mint\"></span></span><span class=\"ds-term-path\">~/projects/backend</span><span class=\"ds-term-tag\">.renv bound</span></div><div class=\"ds-term-body\"><p><span class=\"ds-prompt\">$ </span><span class=\"ds-cmd\">renv pull</span></p><p class=\"ds-out\"><span class=\"ds-arrow\">-> </span>acme/backend · main · production (12 variables decrypted on this device)</p></div></div>",
       "css": ".ds-term { overflow: hidden; background: #0a0a0a; border: 1px solid #262626; border-radius: 8px; font-family: Geist Mono, ui-monospace, \"SF Mono\", Menlo, monospace; } .ds-term-head { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-bottom: 1px solid #262626; } .ds-term-dots { display: flex; gap: 6px; } .ds-dot { width: 10px; height: 10px; border-radius: 9999px; background: #262626; } .ds-dot-mint { background: #34d399; } .ds-term-path { font-size: 12px; color: #a1a1aa; } .ds-term-tag { margin-left: auto; padding: 2px 6px; border: 1px solid #262626; border-radius: 4px; font-size: 11px; color: #a1a1aa; } .ds-term-body { padding: 20px 16px; font-size: 13px; line-height: 1.625; } .ds-term-body p { margin: 0; } .ds-prompt { color: #34d399; } .ds-cmd { color: #fafafa; } .ds-out { margin-top: 2px; padding-left: 20px; color: #a1a1aa; } .ds-arrow { color: #34d399; opacity: 0.7; }"
     }
   ],
   "narrative": {
     "northStar": "The Hairline Ledger",
-    "overview": "Renv reads as a ledger ruled in hairlines: near-white paper, near-black ink, and 1px zinc rules that separate every section, row, and window. Verse is set large and tight in Geist; evidence is set small and dense in Geist Mono inside flat product windows. The page makes its argument by showing a working repository — branch tabs, an environment switch, masked variables, a commit line — rather than by decorating a claim.\n\nThe register is the OpenRouter/GitHub developer surface: monochrome, factual, and unsentimental. There is no gradient, no illustration, no tinted-card template, and no shadow doing decorative work. Colour means something or it does not appear: pine marks encryption and completed actions, mint appears only on dark terminal surfaces, and black ink carries selection and primary actions. Restraint is the brand — private by default, encrypted always, and visually quiet enough that the product window is the loudest thing on the page.",
+    "overview": "Renv pairs a chalk canvas (#fafafa) and pure white surfaces (#ffffff) with deep obsidian dark bands (#0a0a0a) where live workflows, policy evaluators, terminals, and security lattices operate. Large tight Geist display type carries the editorial argument; Geist Mono renders variables, commands, commit SHAs, and ciphertext inside bezel-framed product windows.",
     "keyCharacteristics": [
-      "Monochrome zinc neutrals on a near-white canvas; hairline borders are the only structural ornament.",
-      "One semantic accent family used sparingly: pine (#0e5b3a) for encryption and success markers, mint (#34d399) only inside dark terminals.",
+      "Monochrome zinc neutrals paired with obsidian dark bands and hairline borders.",
+      "Semantic accents: pine (#0e5b3a) on light surfaces and mint (#34d399) on dark terminal/obsidian surfaces.",
       "Geist for display and body, Geist Mono for every variable, command, and file name; tabular numerals wherever numbers align.",
-      "Flat, dense product windows with flush headers and divided rows; no decorative shadows at rest.",
-      "Black (#0a0a0a) reserved for real terminal surfaces, the agent prompt panel, and the footer.",
-      "Motion is evidence-paced: a one-shot hero entrance and a 120ms press response; prefers-reduced-motion disables both.",
-      "Zero emojis. Lucide icons only, plus sourced transparent brand SVGs."
+      "Bezel-framed product windows and SpotlightCards with fine-pointer radial illumination.",
+      "Obsidian (#0a0a0a) used for dark pipeline stages, policy lab, terminals, login showcase, 404, and footer.",
+      "Motion synchronized via GSAP + Lenis with canvas particle lattices and reduced-motion fallbacks.",
+      "Zero emojis and zero en/em dashes across the repository."
     ],
     "rules": [
-      { "name": "The One-Accent Rule", "body": "Pine appears only where encryption or a completed action is being asserted — never as decoration, hover flavour, or a second brand colour, and never on more than a marker at a time.", "section": "colors" },
-      { "name": "The Black-Is-Product Rule", "body": "Night surfaces are reserved for literal terminals, the agent prompt, and the footer. Marketing sections stay on canvas and surface.", "section": "colors" },
-      { "name": "The Tight-Display Rule", "body": "Display and title type are always tracked tight (−0.04em / −0.03em) and balanced; looseness would read as marketing voice, which this system refuses.", "section": "typography" },
-      { "name": "The Mono-Is-Evidence Rule", "body": "If a string could be typed into a terminal, it is set in Geist Mono. Prose never borrows the mono voice.", "section": "typography" },
-      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest and stay flat on hover. State is shown by fill and hairline changes — surface-2 hover, a stronger border, an ink fill — never by elevation. The single exception is an inset 1px ring on the selected \"deny\" segment in the Access policy table, which simulates a border inside a segmented control.", "section": "elevation" }
+      { "name": "The Semantic-Accent Rule", "body": "Pine and mint appear for encryption assertions, decrypted state, active lattice nodes, and verified completions.", "section": "colors" },
+      { "name": "The Tight-Display Rule", "body": "Display and title type are tracked tight (-0.04em / -0.03em) and balanced.", "section": "typography" },
+      { "name": "The Mono-Is-Evidence Rule", "body": "If a string could be typed into a terminal, it is set in Geist Mono.", "section": "typography" }
     ],
     "dos": [
-      "Do set the page on canvas (#fafafa) with surface (#ffffff) windows ruled by 1px hairlines (#e4e4e7); alternate section bands to separate.",
-      "Do spend pine (#0e5b3a) only on encryption/success markers — shields, copied checks, the merged state, the commit glyph — and pine wash (#ecfdf5) only for the added-change badge.",
-      "Do reserve night (#0a0a0a) for literal terminals, the agent prompt panel, and the footer; keep mint (#34d399) on dark surfaces only.",
-      "Do set every variable, command, path, and count in Geist Mono, with tabular numerals where values align; keep display type tight (−0.04em).",
-      "Do use 8px corners for windows, 6px for controls, 4px for badges, and hairlines — not shadows — for all depth.",
-      "Do mask secret values with real dots (.masked); never render a value, and label demo data \"illustrative\" in the window chrome.",
-      "Do keep entrance motion hero-only via Reveal, add .press to pointer targets, and honour prefers-reduced-motion and prefers-contrast: more.",
+      "Do set light bands on canvas (#fafafa) or surface (#ffffff) and contrast dark interactive bands on night (#0a0a0a).",
+      "Do spend pine (#0e5b3a) on light encryption/success markers and mint (#34d399) on dark terminal/obsidian surfaces.",
+      "Do set every variable, command, path, and count in Geist Mono, with tabular numerals where values align.",
+      "Do mask secret values with real dots (.masked) or enc:v1$ ciphertext and label demo data illustrative.",
+      "Do add .press to pointer targets and honor prefers-reduced-motion and prefers-contrast: more.",
       "Do source brand marks as transparent SVGs (provenance in public/integrations/SOURCES.md) and use Lucide for all UI icons."
     ],
     "donts": [
-      "Don't add decorative shadows, gradients, glass/blur bars, or tinted card fills — the card/lift shadows are defined as none on purpose.",
-      "Don't use pine or mint decoratively, as hover flavour, or on more than a marker at a time; don't introduce a second light-surface accent.",
-      "Don't put dark night surfaces behind marketing prose, or light surfaces inside terminal frames.",
-      "Don't use emojis anywhere, invent customers/metrics/pricing, or round corners fully except terminal dots.",
-      "Don't animate below-the-fold sections on scroll, animate layout properties, or leave content hidden before animation — resting state is always visible.",
-      "Don't reach for amber (#92400e) or danger (#dc2626) decoration; those tokens are defined but reserved for genuine warning/danger states."
+      "Don't use en dashes or em dashes anywhere in copy, docs, or comments.",
+      "Don't use emojis anywhere, or invent customers, metrics, or pricing.",
+      "Don't leave scroll-animated elements trapped at opacity: 0.",
+      "Don't use amber (#92400e) or danger (#dc2626) outside genuine warning/danger states."
     ]
   }
 }

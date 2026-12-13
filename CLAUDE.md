@@ -1,4 +1,4 @@
-# Renv — agent context & working agreement
+# Renv: agent context & working agreement
 
 Renv is a private, Git-style platform for environment variables and
 configuration files. Secrets are encrypted client-side; the service stores
@@ -11,7 +11,7 @@ ciphertext it cannot decrypt. Canonical installers live in `install.sh` and
    the open PRs, and the files you are about to edit. Never build on a stale
    tree or guess at code you have not read.
 2. Read `PRODUCT.md` (product truth) and the relevant page in `docs/`.
-3. This is **Next.js 16** — APIs and conventions may differ from older
+3. This is **Next.js 16**. APIs and conventions may differ from older
    training knowledge. `AGENTS.md` (committed) says where the bundled docs
    live (`node_modules/next/dist/docs/`). Read the relevant guide before
    writing code and heed deprecation notices.
@@ -53,7 +53,7 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
 .renv/             dogfooded workspace binding for this repo itself
 ```
 
-## Versioning — follow exactly
+## Versioning: follow exactly
 
 - `VERSION` at the repo root is the single source of truth. It starts at
   `0.0.0` before the first commit.
@@ -71,7 +71,7 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
 - Git tags are cut manually at milestones (`git tag v<VERSION>`); pushing a
   `v*.*.*` tag runs the Release workflow.
 
-## Commit workflow — follow exactly
+## Commit workflow: follow exactly
 
 - Work in **granular commits**: every feature, fix, refactor, and edit gets
   its own commit when it is complete and coherent. Never bundle unrelated
@@ -79,11 +79,11 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
 - If a piece of work contains many distinct fixes, land them as many commits
   (one per fix where practical) so history reads as a story anyone can revert
   hunk by hunk.
-- Message format: `<type>(<scope>): <imperative summary>` — types:
+- Message format: `<type>(<scope>): <imperative summary>`. Types:
   `feat`, `fix`, `refactor`, `style`, `perf`, `docs`, `test`, `ci`, `chore`.
   Scopes: `ui`, `anim`, `auth`, `landing`, `cli`, `core`, `api`, `db`, `docs`,
   `repo`, `hook`, `deps`, `security`.
-- Each commit should leave the tree buildable (`lint`/`tsc` not broken) —
+- Each commit should leave the tree buildable (`lint`/`tsc` not broken).
   for CSS/docs-only commits, at least type-check if TS changed.
 - After a run of commits, sanity-check: `git log --oneline | head`,
   `cat VERSION`, `python3 scripts/version_bump.py --check`, `git status`.
@@ -96,7 +96,7 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
 - Key hierarchy: user identity key → organization hierarchy → per-repository
   key, wrapped per authorized device. Removal of a collaborator revokes future
   access and rotates keys where needed. Revocation cannot erase plaintext a
-  user already downloaded — say so plainly in copy.
+  user already downloaded; say so plainly in copy.
 - Recovery: recovery phrase + threshold recovery administrators + trusted
   devices. Never a platform-held master key.
 - Auth is Firebase (email/password, passwordless email link, GitHub, Google).
@@ -146,10 +146,10 @@ install.sh/.ps1    canonical CLI installers (GitHub Releases)
   with provenance. No clip-art SVG scenes imitating pictures.
 - Typography and tokens live in `src/app/globals.css` (`@theme`); read
   `DESIGN.md` before restyling. Element IDs/structure in `src/app` are a
-  contract — keep them stable when restyling.
+  contract; keep them stable when restyling.
 - Fully responsive: build mobile-first, verify at 390px and desktop.
 
-## Known tradeoffs (settled — don't re-litigate)
+## Known tradeoffs (settled; don't re-litigate)
 
 - TypeScript is pinned below 7 because `typescript-eslint` (via
   `eslint-config-next`) does not yet support TS 7. `npm outdated` showing

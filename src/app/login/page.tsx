@@ -8,14 +8,17 @@ import Image from "next/image";
 import { Logo, LogoMark } from "@/components/Logo";
 import { CipherParticleField } from "@/components/fx/CipherParticleField";
 import {
+  clearPendingProviderLink,
   completeMagicLink,
   firebaseConfigured,
   friendlyAuthError,
+  getPendingProviderLink,
   sendMagicLink,
   signInEmail,
   signInGitHub,
   signInGoogle,
   signUpEmail,
+  type PendingProviderLink,
 } from "@/lib/firebase";
 
 type Mode = "signin" | "signup" | "link";
@@ -56,6 +59,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pendingLink, setPendingLink] = useState<PendingProviderLink | null>(null);
   const [busy, setBusy] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
 
@@ -89,9 +93,11 @@ export default function LoginPage() {
     setBusy(true);
     try {
       await fn();
+      setPendingLink(null);
       router.replace("/app");
       router.refresh();
     } catch (err) {
+      setPendingLink(getPendingProviderLink());
       setError(friendlyAuthError(err));
     } finally {
       setBusy(false);
@@ -224,13 +230,48 @@ export default function LoginPage() {
             </p>
           )}
 
-          {error && (
-            <p
+          {pendingLink ? (
+            <div
               role="alert"
-              className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+              className="mt-4 rounded-lg border border-warn/30 bg-warn-bg px-3.5 py-3 text-sm text-warn"
             >
-              {error}
-            </p>
+              <p className="font-medium text-ink">Link {pendingLink.providerLabel} to your existing account</p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                {pendingLink.email ?? "This email"} is already registered with another provider
+                (likely Google). Sign in once below to link {pendingLink.providerLabel} automatically.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => void run(signInGoogle)}
+                  className="press inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink disabled:opacity-50"
+                >
+                  <GoogleMark />
+                  Continue with Google &amp; link {pendingLink.providerLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearPendingProviderLink();
+                    setPendingLink(null);
+                    setError(null);
+                  }}
+                  className="px-2 py-1 text-xs font-medium text-ink-3 hover:text-ink"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          ) : (
+            error && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+              >
+                {error}
+              </p>
+            )
           )}
 
           {mode !== "link" && (

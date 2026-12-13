@@ -5,13 +5,40 @@ import {
   GithubAuthProvider,
   GoogleAuthProvider,
   isSignInWithEmailLink,
+  linkWithCredential,
   sendSignInLinkToEmail,
   signInWithEmailAndPassword,
   signInWithEmailLink,
   signInWithPopup,
   signOut,
   type Auth,
+  type AuthError,
+  type OAuthCredential,
+  type User,
 } from "@firebase/auth";
+
+export interface PendingProviderLink {
+  providerLabel: "GitHub" | "Google";
+  email: string | null;
+}
+
+let pendingLink: {
+  credential: OAuthCredential;
+  providerLabel: "GitHub" | "Google";
+  email: string | null;
+} | null = null;
+
+export function getPendingProviderLink(): PendingProviderLink | null {
+  if (!pendingLink) return null;
+  return {
+    providerLabel: pendingLink.providerLabel,
+    email: pendingLink.email,
+  };
+}
+
+export function clearPendingProviderLink(): void {
+  pendingLink = null;
+}
 
 /**
  * Firebase client (identity only). Firebase proves who you are; it
@@ -70,7 +97,7 @@ export function friendlyAuthError(err: unknown): string {
     case "auth/internal-error":
       return "Authentication provider failed to load. Refresh the page and try again.";
     case "auth/account-exists-with-different-credential":
-      return "That email is already registered with a different sign-in method. Sign in with email and password instead.";
+      return "That email is already registered with another sign-in method (such as Google or email). Sign in with that method once and we will link your accounts automatically.";
     case "auth/too-many-requests":
       return "Too many attempts. Wait a moment and try again.";
     case "auth/operation-not-allowed":
@@ -90,10 +117,10 @@ export function friendlyAuthError(err: unknown): string {
 }
 
 /** Exchange the current Firebase user's ID token for an app session. */
-export async function establishSession(): Promise<void> {
+export async function establishSession(forceRefresh = false): Promise<void> {
   const user = getFirebaseAuth().currentUser;
   if (!user) throw new Error("Not signed in.");
-  const idToken = await user.getIdToken();
+  const idToken = await user.getIdToken(forceRefresh);
   const res = await fetch("/api/auth/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -107,13 +134,37 @@ export async function establishSession(): Promise<void> {
   }
 }
 
+async function finalizeSignIn(user: User): Promise<void> {
+  let linked = false;
+  if (pendingLink) {
+    const cred = pendingLink.credential;
+    pendingLink = null;
+    try {
+      await linkWithCredential(user, cred);
+      linked = true;
+    } catch (err) {
+      const code =
+        typeof err === "object" && err !== null && "code" in err
+          ? String((err as { code: unknown }).code)
+          : "";
+      if (
+        code !== "auth/provider-already-linked" &&
+        code !== "auth/credential-already-in-use"
+      ) {
+        console.warn("firebase.linkWithCredential skipped:", code || "unknown");
+      }
+    }
+  }
+  await establishSession(linked);
+}
+
 export async function signInEmail(email: string, password: string) {
   const userCred = await signInWithEmailAndPassword(
     getFirebaseAuth(),
     email,
     password
   );
-  await establishSession();
+  await finalizeSignIn(userCred.user);
   return userCred.user;
 }
 
@@ -123,23 +174,42 @@ export async function signUpEmail(email: string, password: string) {
     email,
     password
   );
-  await establishSession();
+  await finalizeSignIn(userCred.user);
   return userCred.user;
 }
 
 export async function signInGoogle() {
   const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
+  provider.setCustomParameters({
+    prompt: "select_account",
+    ...(pendingLink?.email ? { login_hint: pendingLink.email } : {}),
+  });
   const userCred = await signInWithPopup(getFirebaseAuth(), provider);
-  await establishSession();
+  await finalizeSignIn(userCred.user);
   return userCred.user;
 }
 
 export async function signInGitHub() {
   const provider = new GithubAuthProvider();
-  const userCred = await signInWithPopup(getFirebaseAuth(), provider);
-  await establishSession();
-  return userCred.user;
+  try {
+    const userCred = await signInWithPopup(getFirebaseAuth(), provider);
+    await finalizeSignIn(userCred.user);
+    return userCred.user;
+  } catch (err) {
+    const code =
+      typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code: unknown }).code)
+        : "";
+    if (code === "auth/account-exists-with-different-credential") {
+      const cred = GithubAuthProvider.credentialFromError(err as AuthError);
+      const email =
+        (err as { customData?: { email?: string } })?.customData?.email ?? null;
+      if (cred) {
+        pendingLink = { credential: cred, providerLabel: "GitHub", email };
+      }
+    }
+    throw err;
+  }
 }
 
 const EMAIL_LINK_KEY = "renv-email-for-signin";
@@ -171,13 +241,13 @@ export async function completeMagicLink(): Promise<boolean> {
     email = window.prompt("Confirm your email to finish signing in");
   }
   if (!email) return false;
-  await signInWithEmailLink(auth, email, href);
+  const cred = await signInWithEmailLink(auth, email, href);
   try {
     window.localStorage.removeItem(EMAIL_LINK_KEY);
   } catch {
     /* ignore */
   }
-  await establishSession();
+  await finalizeSignIn(cred.user);
   return true;
 }
 

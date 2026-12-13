@@ -78,14 +78,15 @@ renv run -- npm run dev     # inject values without writing plaintext
 | `src/app` | Next.js App Router pages (landing, auth, workspace) |
 | `src/components` | Marketing and workspace UI components |
 | `src/lib` | Firebase client, WebCrypto vault, server SQLite store |
-| `scripts` | Versioning engine, vault crypto tests, tooling |
+| `cli` | Zero-dependency Go CLI (`renv`) and tests |
+| `scripts` | Versioning engine, vault and CLI interop tests, tooling |
 | `docs` | Architecture, security model, CLI spec, roadmap |
 | `.githooks` | Committed pre-commit hook (version bump) |
 | `.github` | CI, CodeQL, Dependabot, funding |
 
 ## Local development
 
-Requirements: Node.js 24+, npm 11+, Python 3.10+, Docker.
+Requirements: Node.js 24+, npm 11+, Go 1.24+, Python 3.10+, Docker.
 
 ```sh
 npm install
@@ -104,6 +105,8 @@ npm run build      # production build
 npm run lint       # ESLint
 npx tsc --noEmit   # type check
 node scripts/test_vault.mjs
+node scripts/test_cli_interop.mjs
+(cd cli && go vet ./... && go test ./... && make build)
 python3 -m unittest scripts/test_version_bump.py
 python3 scripts/version_bump.py --check
 ```

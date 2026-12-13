@@ -1,7 +1,7 @@
 # CLI specification
 
-The product command is `renv`. Canonical installers live at the repository
-root (`install.sh`, `install.ps1`) and download signed release binaries from
+The product command is `renv`, implemented as a zero-dependency Go 1.24 module in `cli/`. Canonical installers live at the repository
+root (`install.sh`, `install.ps1`) and download static release binaries from
 GitHub Releases. An agent skill (`skills/renv/`) teaches coding agents to
 install and operate the CLI within least-privilege bounds.
 
@@ -27,7 +27,7 @@ renv push -m "message"        Encrypt + commit local changes (or open PR)
 renv diff                     Show differences vs remote head
 renv log                      Commit history for current branch/env
 renv rollback <commit>        Publish a restoring commit
-renv branch list|create|switch
+renv branch list|create|switch|protect|unprotect|delete
 renv env list|switch <name>   Switch environment (development|staging|production)
 renv run -- <command>         Inject decrypted values into a child process
                               without writing plaintext files

@@ -10,7 +10,7 @@ Renv is built in public, commit by commit. Every commit bumps `VERSION` by one s
 | 2 | Auth pages (Firebase: email/password, passwordless link, GitHub, Google) | Built (end-to-end pending a real Firebase test sign-in) |
 | 3 | Dashboard: organizations, repositories, multi-file variable views | Built (bulk .env import/export, search, per-file paths) |
 | 4 | Client-side encryption + hybrid key hierarchy | Built v1 (vault DEK, per-repo DEKs, per-user ECDH identity sharing, AES-256-GCM); device threshold recovery next |
-| 5 | CLI: `init`, `pull`, `push`, `diff`, `log`, `rollback`, `run` | Planned (Go binary release) |
+| 5 | CLI: `init`, `pull`, `push`, `diff`, `log`, `rollback`, `run` | Built (`cli/` Go CLI + device auth) |
 | 6 | Branches x environments, commits UI, append-only rollback | Built in web app |
 | 7 | Collaborators + IAM-style policies | Built v1 (org membership, ECDH key shares, scoped allow/deny IAM rules) |
 | 8 | Pull requests and reviews for configuration | Built in web app (propose encrypted diffs, approve, merge, close) |

@@ -1,6 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { CopyCommand } from "./CopyCommand";
 import { SplitHeading } from "./SplitHeading";
@@ -281,6 +283,19 @@ export function Cli() {
             );
           })}
         </ul>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <p className="text-sm text-ink-2">
+            Need every flag, static binary checksum, or wire-format detail?
+          </p>
+          <Link
+            href="/cli"
+            className="press inline-flex items-center gap-2 rounded-lg border border-line bg-canvas px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink"
+          >
+            Explore full CLI reference
+            <ArrowRight size={15} />
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -13,11 +13,11 @@ const COLUMNS: {
   {
     title: "Product",
     links: [
-      { label: "Overview", href: "#product" },
-      { label: "Workflow", href: "#workflow" },
-      { label: "Matrix", href: "#environments" },
-      { label: "Security model", href: "#security" },
-      { label: "CLI", href: "#cli" },
+      { label: "Overview", href: "/#product" },
+      { label: "Workflow", href: "/#workflow" },
+      { label: "Matrix", href: "/#environments" },
+      { label: "Security model", href: "/#security" },
+      { label: "CLI", href: "/cli", internal: true },
     ],
   },
   {

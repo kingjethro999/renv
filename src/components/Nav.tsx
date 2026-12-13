@@ -4,15 +4,21 @@ import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
-const LINKS = [
-  { label: "Product", href: "#product" },
-  { label: "Workflow", href: "#workflow" },
-  { label: "Matrix", href: "#environments" },
-  { label: "Security", href: "#security" },
-  { label: "CLI", href: "#cli" },
+const LINKS: {
+  label: string;
+  href: string;
+  internal?: boolean;
+  external?: boolean;
+}[] = [
+  { label: "Product", href: "/#product" },
+  { label: "Workflow", href: "/#workflow" },
+  { label: "Matrix", href: "/#environments" },
+  { label: "Security", href: "/#security" },
+  { label: "CLI", href: "/cli", internal: true },
   {
     label: "Docs",
     href: "https://github.com/kingjethro999/renv/tree/main/docs",
@@ -21,6 +27,7 @@ const LINKS = [
 ];
 
 export function Nav() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -40,23 +47,38 @@ export function Nav() {
             : "border-line/70 bg-surface/75 backdrop-blur-md"
         }`}
       >
-        <a href="#top" aria-label="Renv home" className="press inline-flex items-center">
+        <Link href="/" aria-label="Renv home" className="press inline-flex items-center">
           <Logo size={26} />
-        </a>
+        </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
-          {LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              {...(link.external
-                ? { target: "_blank", rel: "noreferrer" }
-                : {})}
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-ink-2 transition-colors duration-200 hover:bg-surface-2 hover:text-ink"
-            >
-              {link.label}
-            </a>
-          ))}
+          {LINKS.map((link) => {
+            const active = link.internal && pathname === link.href;
+            const cls = `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-200 ${
+              active
+                ? "bg-surface-2 text-ink"
+                : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+            }`;
+            if (link.internal) {
+              return (
+                <Link key={link.href} href={link.href} className={cls}>
+                  {link.label}
+                </Link>
+              );
+            }
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                {...(link.external
+                  ? { target: "_blank", rel: "noreferrer" }
+                  : {})}
+                className={cls}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-1.5 sm:flex">
@@ -105,26 +127,47 @@ export function Nav() {
             className="mx-auto mt-2 max-w-5xl overflow-hidden rounded-2xl border border-line bg-surface/95 p-4 shadow-[0_18px_40px_rgb(9_9_11/0.12)] backdrop-blur-lg lg:hidden"
           >
             <div className="space-y-1">
-              {LINKS.map((link, idx) => (
-                <motion.a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.3,
-                    delay: idx * 0.045,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  {...(link.external
-                    ? { target: "_blank", rel: "noreferrer" }
-                    : {})}
-                  className="block rounded-lg px-3 py-2.5 text-base font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-                >
-                  {link.label}
-                </motion.a>
-              ))}
+              {LINKS.map((link, idx) => {
+                const active = link.internal && pathname === link.href;
+                const mobileCls = `block rounded-lg px-3 py-2.5 text-base font-medium transition-colors ${
+                  active
+                    ? "bg-surface-2 text-ink"
+                    : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+                }`;
+                return (
+                  <motion.div
+                    key={link.href}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: idx * 0.045,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {link.internal ? (
+                      <Link
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                        className={mobileCls}
+                      >
+                        {link.label}
+                      </Link>
+                    ) : (
+                      <a
+                        href={link.href}
+                        onClick={() => setOpen(false)}
+                        {...(link.external
+                          ? { target: "_blank", rel: "noreferrer" }
+                          : {})}
+                        className={mobileCls}
+                      >
+                        {link.label}
+                      </a>
+                    )}
+                  </motion.div>
+                );
+              })}
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2 border-t border-line pt-4">
               <Link

@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Loader2, Plus, Trash2, X } from "lucide-react";
+import { FolderGit2, KeyRound, Plus, ShieldCheck, Trash2, X } from "lucide-react";
 import { generateDek, getVaultDek, wrapRepoKey } from "@/lib/vault";
+import { SpotlightCard } from "@/components/fx/SpotlightCard";
 
 interface Org {
   id: string;
@@ -113,7 +114,9 @@ export default function OrgPage() {
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) throw new Error(data?.error ?? "Could not add member.");
       setInviteEmail("");
-      setNotice("Member added. Share repository keys from each repository page so they can decrypt.");
+      setNotice(
+        "Member added. Share repository keys from each repository's Access & IAM tab so they can decrypt."
+      );
       await loadOrg();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not add member.");
@@ -160,7 +163,7 @@ export default function OrgPage() {
       if (!res.ok) throw new Error(data?.error ?? "Could not create repository.");
       setNewRepoName("");
       setNotice(
-        "Repository created. Open it and use Share → “Share to all organization members” so teammates can decrypt."
+        "Repository created. Open it and share its key to organization members so teammates can decrypt."
       );
       await loadRepos();
     } catch (err) {
@@ -171,41 +174,46 @@ export default function OrgPage() {
   };
 
   const inputClass =
-    "mt-1.5 h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 focus:border-ink";
+    "mt-1.5 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none";
   const primaryClass =
-    "press inline-flex h-10 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50";
+    "press inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50";
   const canManage = role === "owner" || role === "admin";
 
   if (!org && !error) {
     return (
-      <div className="flex items-center gap-2 py-16 text-sm text-ink-2">
-        <Loader2 size={16} className="animate-spin" /> Loading organization…
+      <div className="space-y-4 py-8">
+        <div className="h-16 animate-pulse rounded-xl border border-line bg-surface" />
+        <div className="h-40 animate-pulse rounded-xl border border-line bg-surface" />
       </div>
     );
   }
 
   return (
-    <div>
-      <Link
-        href="/app"
-        className="text-sm font-medium text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink"
-      >
-        ← Repositories
-      </Link>
-      <h1 className="title mt-2 text-2xl font-semibold text-ink">
-        {org?.name ?? "Organization"}
-        {role && (
-          <span className="ml-2.5 align-middle font-mono text-xs font-medium text-ink-3">
-            {role}
-          </span>
-        )}
-      </h1>
-      <p className="mt-1 font-mono text-sm text-ink-3">{org?.slug}</p>
+    <div className="space-y-8">
+      <div>
+        <Link
+          href="/app"
+          className="text-sm font-medium text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink"
+        >
+          All repositories
+        </Link>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <h1 className="title text-2xl font-semibold text-ink sm:text-3xl">
+            {org?.name ?? "Organization"}
+          </h1>
+          {role && (
+            <span className="rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-ink-2 uppercase">
+              {role}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 font-mono text-sm text-ink-3">{org?.slug}</p>
+      </div>
 
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-md border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+          className="rounded-lg border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
         >
           {error}
         </p>
@@ -213,7 +221,7 @@ export default function OrgPage() {
       {notice && (
         <p
           role="status"
-          className="mt-4 rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink-2"
+          className="rounded-lg border border-pine/30 bg-pine-soft/45 px-3.5 py-2.5 text-sm text-pine-strong"
         >
           {notice}
         </p>
@@ -221,52 +229,58 @@ export default function OrgPage() {
       {!vaultReady && (
         <p
           role="status"
-          className="mt-4 rounded-md border border-line bg-surface px-3 py-2.5 text-sm text-ink-2"
+          className="rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm text-ink-2"
         >
           Your vault is locked in this tab.{" "}
-          <Link href="/app" className="font-medium text-ink underline decoration-line-strong underline-offset-4">
+          <Link
+            href="/app"
+            className="font-medium text-ink underline decoration-line-strong underline-offset-4"
+          >
             Unlock at Repositories
           </Link>{" "}
           to create repositories here.
         </p>
       )}
 
-      <section aria-labelledby="org-repos-heading" className="mt-8">
-        <h2 id="org-repos-heading" className="font-medium text-ink">
+      {/* Organization Repositories */}
+      <section aria-labelledby="org-repos-heading" className="space-y-4">
+        <h2 id="org-repos-heading" className="text-lg font-semibold text-ink">
           Repositories
         </h2>
-        <div className="mt-3 overflow-hidden rounded-lg border border-line bg-surface">
-          {repos.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-ink-2">
-              No repositories in this organization yet.
-            </p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {repos.map((repo) => (
-                <li key={repo.id}>
-                  <Link
-                    href={`/app/repos/${repo.id}`}
-                    className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/60"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-ink">
-                        {repo.slug}
-                      </span>
-                      <span className="block truncate text-sm text-ink-3">
-                        {repo.name} · access: {repo.access}
-                      </span>
+
+        {repos.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-line bg-surface px-4 py-8 text-center text-sm text-ink-2">
+            No repositories in this organization yet.
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {repos.map((repo) => (
+              <Link key={repo.id} href={`/app/repos/${repo.id}`} className="block">
+                <SpotlightCard className="h-full p-4">
+                  <div className="flex items-start justify-between">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-canvas text-ink">
+                      <FolderGit2 size={15} />
                     </span>
-                    <span className="font-mono text-xs text-ink-3">encrypted</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                    <span className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-2 uppercase">
+                      {repo.access}
+                    </span>
+                  </div>
+                  <p className="mt-3 truncate font-mono text-sm font-semibold text-ink">
+                    {repo.slug}
+                  </p>
+                  <p className="mt-1 truncate text-xs text-ink-3">{repo.name}</p>
+                  <p className="mt-3 flex items-center gap-1 font-mono text-[11px] text-pine">
+                    <ShieldCheck size={12} /> encrypted
+                  </p>
+                </SpotlightCard>
+              </Link>
+            ))}
+          </div>
+        )}
 
         <form
           onSubmit={onCreateRepo}
-          className="mt-3 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-end"
         >
           <div className="flex-1">
             <label htmlFor="org-repo-name" className="block text-sm font-medium text-ink">
@@ -292,24 +306,43 @@ export default function OrgPage() {
         </form>
       </section>
 
-      <section aria-labelledby="org-members-heading" className="mt-10">
-        <h2 id="org-members-heading" className="font-medium text-ink">
+      {/* Organization Members */}
+      <section aria-labelledby="org-members-heading" className="space-y-4 border-t border-line pt-8">
+        <h2 id="org-members-heading" className="text-lg font-semibold text-ink">
           Members
         </h2>
-        <div className="mt-3 overflow-hidden rounded-lg border border-line bg-surface">
+
+        <div className="overflow-hidden rounded-xl border border-line bg-surface">
           <ul className="divide-y divide-line">
             {members.map((member) => (
-              <li key={member.user_id} className="flex items-center gap-3 px-4 py-3">
+              <li
+                key={member.user_id}
+                className="flex flex-wrap items-center gap-3 px-4 py-3.5"
+              >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink">
                     {member.display_name ?? member.email ?? member.user_id}
                   </span>
-                  <span className="block truncate text-xs text-ink-3">
-                    {member.email} · role {member.role} ·{" "}
-                    {member.has_identity ? "identity key ready" : "no identity key yet"}
+                  <span className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+                    <span>{member.email}</span>
+                    <span>·</span>
+                    <span className="font-mono uppercase">{member.role}</span>
+                    <span>·</span>
+                    <span
+                      className={`inline-flex items-center gap-1 font-mono ${
+                        member.has_identity ? "text-pine" : "text-ink-3"
+                      }`}
+                    >
+                      <KeyRound size={11} />
+                      {member.has_identity
+                        ? "identity key ready"
+                        : "no identity key yet"}
+                    </span>
                   </span>
                 </span>
-                {canManage && member.role !== "owner" &&
+
+                {canManage &&
+                  member.role !== "owner" &&
                   (armedRemove === member.user_id ? (
                     <>
                       <button
@@ -347,7 +380,7 @@ export default function OrgPage() {
         {canManage && (
           <form
             onSubmit={onInvite}
-            className="mt-3 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-end"
+            className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-end"
           >
             <div className="flex-1">
               <label htmlFor="invite-email" className="block text-sm font-medium text-ink">
@@ -370,22 +403,29 @@ export default function OrgPage() {
               <select
                 id="invite-role"
                 value={inviteRole}
-                onChange={(e) => setInviteRole(e.target.value as "member" | "admin")}
-                className="mt-1.5 h-10 w-full rounded-md border border-line bg-surface px-2.5 text-sm text-ink focus:border-ink"
+                onChange={(e) =>
+                  setInviteRole(e.target.value as "member" | "admin")
+                }
+                className={inputClass}
               >
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
-            <button type="submit" disabled={busy || !inviteEmail.trim()} className={primaryClass}>
+            <button
+              type="submit"
+              disabled={busy || !inviteEmail.trim()}
+              className={primaryClass}
+            >
               Add member
             </button>
           </form>
         )}
-        <p className="mt-2.5 text-xs text-ink-3">
-          Membership alone does not decrypt anything. Repository keys are
-          shared per-repository to each member&rsquo;s identity key from the
-          repository page.
+
+        <p className="text-xs text-ink-3">
+          Membership alone does not decrypt anything. Repository keys are shared
+          per repository to each member&rsquo;s identity key from the repository
+          page.
         </p>
       </section>
     </div>

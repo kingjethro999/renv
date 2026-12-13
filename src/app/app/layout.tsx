@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { SignOutButton } from "@/components/SignOutButton";
+import { AppNav } from "@/components/app/AppNav";
 import { getSessionUser } from "@/lib/server/session";
 
-// Authenticated shell blocks on the server per request (Cache Components
-// migration opt-out): session reads must never enter the static shell.
+// Authenticated shell blocks on the server per request: session reads must
+// never enter the static shell under Next.js cacheComponents.
 export const instant = false;
 
 export default async function AppLayout({
@@ -14,28 +15,22 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Authenticated shell is per-request dynamic by design (never prerendered).
   await connection();
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/app" aria-label="Renv app home" className="press inline-flex">
-            <Logo size={28} />
-          </Link>
-          <nav aria-label="App" className="flex items-center gap-1">
-            <Link
-              href="/app"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-            >
-              Repositories
+          <div className="flex items-center gap-4">
+            <Link href="/app" aria-label="Renv app home" className="press inline-flex">
+              <Logo size={26} />
             </Link>
-          </nav>
+            <AppNav />
+          </div>
           <div className="flex items-center gap-2">
-            <span className="hidden max-w-[220px] truncate text-sm text-ink-3 md:inline">
+            <span className="hidden max-w-[220px] truncate rounded-md border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink-2 md:inline">
               {user.email ?? "Signed in"}
             </span>
             <SignOutButton />

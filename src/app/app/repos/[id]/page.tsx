@@ -4,31 +4,43 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  Check,
-  Copy,
-  Eye,
-  EyeOff,
+  Activity,
+  FileCode2,
+  GitBranch,
+  GitCommitHorizontal,
+  GitPullRequest,
   Loader2,
-  Pencil,
-  Plus,
+  Settings,
+  Shield,
   ShieldCheck,
-  Trash2,
-  Users,
-  X,
 } from "lucide-react";
 import {
-  decryptField,
-  encryptField,
-  fieldAad,
-  getIdentityPrivate,
   getVaultDek,
   setVaultDek,
   unlockVault,
   unwrapForRecipient,
   unwrapRepoKey,
-  wrapForRecipient,
 } from "@/lib/vault";
 import { ensureIdentityPrivate } from "@/lib/identity";
+import { VariablesPanel } from "@/components/app/repo/VariablesPanel";
+import { BranchesPanel } from "@/components/app/repo/BranchesPanel";
+import { CommitsPanel } from "@/components/app/repo/CommitsPanel";
+import { PullRequestsPanel } from "@/components/app/repo/PullRequestsPanel";
+import { AccessPanel } from "@/components/app/repo/AccessPanel";
+import { AuditPanel } from "@/components/app/repo/AuditPanel";
+import { SettingsPanel } from "@/components/app/repo/SettingsPanel";
+import type {
+  Access,
+  AuditEvent,
+  BranchView,
+  CommitRow,
+  EnvName,
+  PolicyRow,
+  PullRequestRow,
+  Repo,
+  ShareView,
+  VariableRow,
+} from "@/components/app/repo/types";
 
 interface Me {
   user: { id: string; email: string | null; displayName: string | null };
@@ -40,48 +52,24 @@ interface Me {
   };
 }
 
-interface Repo {
-  id: string;
-  name: string;
-  slug: string;
-  wrapped_key: string;
-  org_id: string | null;
-  created_at: string;
-}
+type TabKey =
+  | "variables"
+  | "branches"
+  | "commits"
+  | "prs"
+  | "access"
+  | "audit"
+  | "settings";
 
-interface VariableRow {
-  id: string;
-  name: string;
-  ciphertext: string;
-  updated_at: string;
-}
-
-interface ShareView {
-  id: string;
-  grantee_user_id: string;
-  grantee_email: string | null;
-  grantee_display_name: string | null;
-  created_at: string;
-}
-
-interface OrgMemberView {
-  user_id: string;
-  email: string | null;
-  display_name: string | null;
-  role: string;
-  has_identity: boolean;
-}
-
-interface LookupHit {
-  userId: string;
-  email: string | null;
-  displayName: string | null;
-  publicKey: string | null;
-}
-
-type EnvName = "development" | "staging" | "production";
-type Access = "owner" | "share" | "org";
-const ENVS: EnvName[] = ["development", "staging", "production"];
+const TABS: { key: TabKey; label: string; icon: typeof FileCode2 }[] = [
+  { key: "variables", label: "Variables", icon: FileCode2 },
+  { key: "branches", label: "Branches", icon: GitBranch },
+  { key: "commits", label: "Commits", icon: GitCommitHorizontal },
+  { key: "prs", label: "Pull requests", icon: GitPullRequest },
+  { key: "access", label: "Access & IAM", icon: Shield },
+  { key: "audit", label: "Audit log", icon: Activity },
+  { key: "settings", label: "Settings", icon: Settings },
+];
 
 export default function RepoPage() {
   const params = useParams<{ id: string }>();
@@ -97,35 +85,49 @@ export default function RepoPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const [branchInput, setBranchInput] = useState("main");
+  const [tab, setTab] = useState<TabKey>("variables");
   const [branch, setBranch] = useState("main");
   const [env, setEnv] = useState<EnvName>("development");
-  const [rows, setRows] = useState<VariableRow[]>([]);
-  const [revealed, setRevealed] = useState<Record<string, string>>({});
-  const [copiedName, setCopiedName] = useState<string | null>(null);
-  const [editingName, setEditingName] = useState<string | null>(null);
-  const [draft, setDraft] = useState("");
-  const [armedDelete, setArmedDelete] = useState<string | null>(null);
-  const [newName, setNewName] = useState("");
-  const [newValue, setNewValue] = useState("");
 
+  const [rows, setRows] = useState<VariableRow[]>([]);
+  const [branches, setBranches] = useState<BranchView[]>([]);
+  const [commits, setCommits] = useState<CommitRow[]>([]);
+  const [pullRequests, setPullRequests] = useState<PullRequestRow[]>([]);
   const [shares, setShares] = useState<ShareView[]>([]);
-  const [shareEmail, setShareEmail] = useState("");
-  const [lookup, setLookup] = useState<LookupHit | null>(null);
-  const [lookupError, setLookupError] = useState<string | null>(null);
-  const [shareMsg, setShareMsg] = useState<string | null>(null);
-  const [armedRevoke, setArmedRevoke] = useState<string | null>(null);
+  const [policies, setPolicies] = useState<PolicyRow[]>([]);
+  const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
 
   const loadVariables = useCallback(async () => {
     const qs = new URLSearchParams({ branch, environment: env });
     const res = await fetch(`/api/repos/${repoId}/variables?${qs}`);
-    if (!res.ok) throw new Error("Could not load variables.");
+    if (!res.ok) {
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(data?.error ?? "Could not load variables.");
+    }
     const data = (await res.json()) as { variables: VariableRow[] };
     setRows(data.variables);
-    setRevealed({});
-    setEditingName(null);
-    setArmedDelete(null);
   }, [repoId, branch, env]);
+
+  const loadBranches = useCallback(async () => {
+    const res = await fetch(`/api/repos/${repoId}/branches`);
+    if (!res.ok) return;
+    const data = (await res.json()) as { branches: BranchView[] };
+    setBranches(data.branches);
+  }, [repoId]);
+
+  const loadCommits = useCallback(async () => {
+    const res = await fetch(`/api/repos/${repoId}/commits`);
+    if (!res.ok) return;
+    const data = (await res.json()) as { commits: CommitRow[] };
+    setCommits(data.commits);
+  }, [repoId]);
+
+  const loadPullRequests = useCallback(async () => {
+    const res = await fetch(`/api/repos/${repoId}/pull-requests`);
+    if (!res.ok) return;
+    const data = (await res.json()) as { pullRequests: PullRequestRow[] };
+    setPullRequests(data.pullRequests);
+  }, [repoId]);
 
   const loadShares = useCallback(async () => {
     const res = await fetch(`/api/repos/${repoId}/shares`);
@@ -133,6 +135,40 @@ export default function RepoPage() {
     const data = (await res.json()) as { shares: ShareView[] };
     setShares(data.shares);
   }, [repoId]);
+
+  const loadPolicies = useCallback(async () => {
+    const res = await fetch(`/api/repos/${repoId}/policies`);
+    if (!res.ok) return;
+    const data = (await res.json()) as { policies: PolicyRow[] };
+    setPolicies(data.policies);
+  }, [repoId]);
+
+  const loadAudit = useCallback(async () => {
+    const res = await fetch(`/api/repos/${repoId}/audit`);
+    if (!res.ok) return;
+    const data = (await res.json()) as { events: AuditEvent[] };
+    setAuditEvents(data.events);
+  }, [repoId]);
+
+  const reloadWorkspaceData = useCallback(async () => {
+    await Promise.all([
+      loadVariables().catch((err) =>
+        setError(err instanceof Error ? err.message : "Could not load variables.")
+      ),
+      loadBranches(),
+      loadCommits(),
+      loadPullRequests(),
+      loadPolicies(),
+      loadAudit(),
+    ]);
+  }, [
+    loadVariables,
+    loadBranches,
+    loadCommits,
+    loadPullRequests,
+    loadPolicies,
+    loadAudit,
+  ]);
 
   const loadRepo = useCallback(
     async (vaultDek: CryptoKey) => {
@@ -169,8 +205,21 @@ export default function RepoPage() {
       }
       setRepoDek(dek);
       if (data.access === "owner") void loadShares();
+      void loadBranches();
+      void loadCommits();
+      void loadPullRequests();
+      void loadPolicies();
+      void loadAudit();
     },
-    [repoId, loadShares]
+    [
+      repoId,
+      loadShares,
+      loadBranches,
+      loadCommits,
+      loadPullRequests,
+      loadPolicies,
+      loadAudit,
+    ]
   );
 
   useEffect(() => {
@@ -204,15 +253,14 @@ export default function RepoPage() {
     const qs = new URLSearchParams({ branch, environment: env });
     fetch(`/api/repos/${repoId}/variables?${qs}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error("Could not load variables.");
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(data?.error ?? "Could not load variables.");
+        }
         return (await res.json()) as { variables: VariableRow[] };
       })
       .then((data) => {
-        if (cancelled) return;
-        setRows(data.variables);
-        setRevealed({});
-        setEditingName(null);
-        setArmedDelete(null);
+        if (!cancelled) setRows(data.variables);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -240,238 +288,17 @@ export default function RepoPage() {
     }
   };
 
-  const decryptRow = async (row: VariableRow): Promise<string> => {
-    if (!repoDek) throw new Error("Vault is locked.");
-    const cached = revealed[row.name];
-    if (cached !== undefined) return cached;
-    const plain = await decryptField(
-      row.ciphertext,
-      repoDek,
-      fieldAad(repoId, branch, env, row.name)
-    );
-    setRevealed((prev) => ({ ...prev, [row.name]: plain }));
-    return plain;
-  };
-
-  const copyRow = async (row: VariableRow) => {
-    try {
-      const plain = await decryptRow(row);
-      await navigator.clipboard.writeText(`${row.name}=${plain}`);
-      setCopiedName(row.name);
-      setTimeout(() => setCopiedName(null), 1600);
-    } catch {
-      setError(`Could not decrypt ${row.name}.`);
-    }
-  };
-
-  const startEdit = async (row: VariableRow) => {
-    try {
-      const plain = await decryptRow(row);
-      setDraft(plain);
-      setEditingName(row.name);
-    } catch {
-      setError(`Could not decrypt ${row.name}.`);
-    }
-  };
-
-  const saveEdit = async (name: string) => {
-    if (!repoDek) return;
-    setBusy(true);
-    try {
-      const ciphertext = await encryptField(
-        draft,
-        repoDek,
-        fieldAad(repoId, branch, env, name)
-      );
-      const res = await fetch(`/api/repos/${repoId}/variables`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ branch, environment: env, name, ciphertext }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error ?? "Could not save.");
-      }
-      await loadVariables();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const deleteRow = async (name: string) => {
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/repos/${repoId}/variables`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ branch, environment: env, name }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error ?? "Could not delete.");
-      }
-      await loadVariables();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!repoDek || !newName.trim()) return;
-    setError(null);
-    setBusy(true);
-    try {
-      const name = newName.trim();
-      const ciphertext = await encryptField(
-        newValue,
-        repoDek,
-        fieldAad(repoId, branch, env, name)
-      );
-      const res = await fetch(`/api/repos/${repoId}/variables`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ branch, environment: env, name, ciphertext }),
-      });
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) throw new Error(data?.error ?? "Could not save variable.");
-      setNewName("");
-      setNewValue("");
-      await loadVariables();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save variable.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const onLookup = async () => {
-    setLookup(null);
-    setLookupError(null);
-    setShareMsg(null);
-    if (!shareEmail.includes("@")) {
-      setLookupError("Enter a valid email address.");
-      return;
-    }
-    try {
-      const res = await fetch(`/api/users/lookup?email=${encodeURIComponent(shareEmail.trim())}`);
-      const data = (await res.json().catch(() => null)) as (LookupHit & { error?: string }) | null;
-      if (!res.ok) {
-        setLookupError(data?.error ?? "No account found for that email.");
-        return;
-      }
-      setLookup(data);
-    } catch {
-      setLookupError("Lookup failed. Try again.");
-    }
-  };
-
-  const shareWith = async (grantee: LookupHit) => {
-    const identity = getIdentityPrivate();
-    if (!repoDek || !identity || !grantee.publicKey) return;
-    setBusy(true);
-    setShareMsg(null);
-    try {
-      const wrappedKey = await wrapForRecipient(repoDek, identity, grantee.publicKey);
-      const res = await fetch(`/api/repos/${repoId}/shares`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ granteeUserId: grantee.userId, wrappedKey }),
-      });
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      if (!res.ok) throw new Error(data?.error ?? "Could not share.");
-      setShareMsg(`Repository key shared to ${grantee.email ?? "collaborator"}. They can now decrypt on their devices.`);
-      setLookup(null);
-      setShareEmail("");
-      await loadShares();
-    } catch (err) {
-      setShareMsg(err instanceof Error ? err.message : "Could not share.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const shareToOrg = async () => {
-    const identity = getIdentityPrivate();
-    if (!repoDek || !identity || !repo?.org_id) return;
-    setBusy(true);
-    setShareMsg(null);
-    try {
-      const res = await fetch(`/api/organizations/${repo.org_id}`);
-      if (!res.ok) throw new Error("Could not load organization members.");
-      const data = (await res.json()) as { members: OrgMemberView[] };
-      const already = new Set(shares.map((s) => s.grantee_user_id));
-      let shared = 0;
-      let skipped = 0;
-      for (const member of data.members) {
-        if (member.user_id === me?.user.id || already.has(member.user_id)) continue;
-        if (!member.has_identity) {
-          skipped += 1;
-          continue;
-        }
-        const pkRes = await fetch(`/api/users/${member.user_id}/public-key`);
-        if (!pkRes.ok) {
-          skipped += 1;
-          continue;
-        }
-        const { publicKey } = (await pkRes.json()) as { publicKey: string };
-        const wrappedKey = await wrapForRecipient(repoDek, identity, publicKey);
-        const shareRes = await fetch(`/api/repos/${repoId}/shares`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ granteeUserId: member.user_id, wrappedKey }),
-        });
-        if (shareRes.ok) shared += 1;
-        else skipped += 1;
-      }
-      setShareMsg(
-        `Shared with ${shared} member${shared === 1 ? "" : "s"}` +
-          (skipped > 0 ? `; skipped ${skipped} without an identity key.` : ".")
-      );
-      await loadShares();
-    } catch (err) {
-      setShareMsg(err instanceof Error ? err.message : "Could not share to organization.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const revokeShare = async (shareId: string) => {
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/repos/${repoId}/shares/${shareId}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error("Could not revoke share.");
-      await loadShares();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not revoke share.");
-    } finally {
-      setBusy(false);
-      setArmedRevoke(null);
-    }
-  };
-
-  const inputClass =
-    "mt-1.5 h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 focus:border-ink";
-  const iconBtn =
-    "press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-ink";
-
   if (me && !me.vault.setup) {
     return (
       <div className="mx-auto max-w-md pt-10">
-        <div className="rounded-lg border border-line bg-surface p-6 text-center">
+        <div className="rounded-xl border border-line bg-surface p-6 text-center">
           <p className="text-sm text-ink-2">
-            Create your vault passphrase first — repositories are encrypted
-            with keys only it can unwrap.
+            Create your vault passphrase first so this repository&rsquo;s
+            encryption key can be unwrapped locally.
           </p>
           <Link
             href="/app"
-            className="press mt-4 inline-flex rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-white hover:opacity-85"
+            className="press mt-4 inline-flex rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white hover:opacity-85"
           >
             Set up vault
           </Link>
@@ -483,486 +310,247 @@ export default function RepoPage() {
   if (!repoDek && access !== "org") {
     return (
       <div className="mx-auto max-w-md pt-10">
-        <div className="rounded-lg border border-line bg-surface p-6 sm:p-8">
-          <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink">
-            Unlock your vault
-          </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-            Enter your vault passphrase to unwrap this repository&rsquo;s key
-            in this tab. It never reaches the server.
-          </p>
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-md border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
-            >
-              {error}
+        <div className="bezel-frame rounded-2xl border border-line-strong/60 p-1.5">
+          <div className="rounded-xl border border-line bg-surface p-6 sm:p-8">
+            <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink">
+              Unlock your vault
+            </h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+              Enter your vault passphrase to unwrap this repository&rsquo;s key
+              in this tab. It never reaches the server.
             </p>
-          )}
-          <form onSubmit={onUnlock} className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
-                Vault passphrase
-              </label>
-              <input
-                id="vault-pass"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={busy}
-              className="press flex h-11 w-full items-center justify-center gap-2 rounded-md bg-ink text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-50"
+            {error && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+              >
+                {error}
+              </p>
+            )}
+            <form onSubmit={onUnlock} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
+                  Vault passphrase
+                </label>
+                <input
+                  id="vault-pass"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={passphrase}
+                  onChange={(e) => setPassphrase(e.target.value)}
+                  className="mt-1.5 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={busy}
+                className="press flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-50"
+              >
+                {busy && <Loader2 size={16} className="animate-spin" />}
+                Unlock
+              </button>
+            </form>
+            <Link
+              href="/app"
+              className="mt-4 inline-block text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
             >
-              {busy && <Loader2 size={16} className="animate-spin" />}
-              Unlock
-            </button>
-          </form>
-          <Link
-            href="/app"
-            className="mt-4 inline-block text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
-          >
-            ← All repositories
-          </Link>
+              All repositories
+            </Link>
+          </div>
         </div>
       </div>
     );
   }
 
+  const openPrCount = pullRequests.filter(
+    (p) => p.status === "open" || p.status === "approved"
+  ).length;
+
   return (
-    <div>
+    <div className="space-y-6">
+      {/* Repo header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link
             href="/app"
             className="text-sm font-medium text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink"
           >
-            ← Repositories
+            All repositories
           </Link>
-          <h1 className="title mt-2 flex items-center gap-2.5 text-2xl font-semibold text-ink">
-            {repo?.slug ?? "Repository"}
+          <h1 className="title mt-2 flex flex-wrap items-center gap-2.5 text-2xl font-semibold text-ink sm:text-3xl">
+            <span className="font-mono">{repo?.slug ?? "repository"}</span>
             {access && (
-              <span className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-2">
-                <ShieldCheck size={11} className="text-pine" />
-                {access === "owner" ? "owner" : access === "share" ? "shared with you" : "org member"}
+              <span className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-ink-2">
+                <ShieldCheck size={12} className="text-pine" />
+                {access === "owner"
+                  ? "owner"
+                  : access === "share"
+                    ? "shared with you"
+                    : "org member"}
               </span>
             )}
           </h1>
           <p className="mt-1 text-sm text-ink-2">
-            Values are encrypted on this device. The server stores only
-            ciphertext.
+            Encrypted on your device with AES-256-GCM. The server stores
+            ciphertext only.
           </p>
         </div>
-        {repoDek && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setBranch(branchInput.trim() || "main");
-            }}
-            className="flex items-end gap-2"
-          >
-            <div>
-              <label htmlFor="branch" className="block text-sm font-medium text-ink">
-                Branch
-              </label>
-              <input
-                id="branch"
-                value={branchInput}
-                onChange={(e) => setBranchInput(e.target.value)}
-                className={`${inputClass} w-44 font-mono`}
-                placeholder="main"
-              />
-            </div>
-            <button
-              type="submit"
-              className="press inline-flex h-10 items-center rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink"
-            >
-              Load
-            </button>
-          </form>
-        )}
       </div>
 
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-md border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+          className="rounded-lg border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
         >
           {error}
         </p>
       )}
 
       {access === "org" && !repoDek ? (
-        <div className="mt-6 rounded-lg border border-line bg-surface p-6">
-          <h2 className="font-medium text-ink">No key shared to your identity yet</h2>
+        <div className="rounded-xl border border-line bg-surface p-6">
+          <h2 className="font-medium text-ink">
+            No key shared to your identity yet
+          </h2>
           <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
             You can see this repository as an organization member, but its
-            encryption key has not been shared to your identity. Decryption
-            is cryptographic, not a visibility toggle — ask the repository
-            owner to share the key with you from this page. Revoking access
-            later removes their wrapped key; values already downloaded
+            encryption key has not been shared to your identity. Decryption is
+            cryptographic, so ask the repository owner to wrap the key for you.
+            Revoking access removes future wraps; values already downloaded
             cannot be un-copied.
           </p>
         </div>
       ) : (
-        <>
-          <div className="mt-5 flex items-center gap-2">
-            <span className="font-mono text-xs text-ink-3">{branch}</span>
+        repo &&
+        repoDek && (
+          <>
+            {/* Navigation tabs */}
             <div
-              className="ml-auto flex items-center rounded-md border border-line bg-surface p-0.5"
               role="tablist"
-              aria-label="Environments"
+              aria-label="Repository sections"
+              className="flex gap-1 overflow-x-auto border-b border-line pb-px"
             >
-              {ENVS.map((e) => (
-                <button
-                  key={e}
-                  role="tab"
-                  aria-selected={env === e}
-                  onClick={() => setEnv(e)}
-                  className={`press rounded px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
-                    env === e ? "bg-ink text-white" : "text-ink-2 hover:text-ink"
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
-            {rows.length === 0 ? (
-              <p className="px-4 py-10 text-center text-sm text-ink-2">
-                No variables on <span className="font-mono">{branch}</span>/
-                <span className="font-mono">{env}</span> yet. Add the first one
-                below.
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {rows.map((row) => {
-                  const plain = revealed[row.name];
-                  const isEditing = editingName === row.name;
-                  const isArmed = armedDelete === row.name;
-                  return (
-                    <li key={row.id} className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-mono text-sm font-medium text-ink">
-                            {row.name}
-                          </span>
-                          <span className="mt-0.5 block truncate font-mono text-[0.8125rem] text-ink-2">
-                            {plain !== undefined ? (
-                              plain
-                            ) : (
-                              <span className="masked">••••••••••••••••</span>
-                            )}
-                          </span>
-                        </span>
-                        {isArmed ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void deleteRow(row.name)}
-                              className="press inline-flex h-8 items-center rounded-md bg-danger px-2.5 text-xs font-medium text-white disabled:opacity-50"
-                            >
-                              Confirm delete
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setArmedDelete(null)}
-                              className={iconBtn}
-                              aria-label={`Cancel delete ${row.name}`}
-                            >
-                              <X size={15} />
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                plain !== undefined
-                                  ? setRevealed((prev) => {
-                                      const next = { ...prev };
-                                      delete next[row.name];
-                                      return next;
-                                    })
-                                  : void decryptRow(row).catch(() =>
-                                      setError(`Could not decrypt ${row.name}.`)
-                                    )
-                              }
-                              aria-label={
-                                plain !== undefined
-                                  ? `Hide ${row.name}`
-                                  : `Reveal ${row.name}`
-                              }
-                              className={iconBtn}
-                            >
-                              {plain !== undefined ? <EyeOff size={15} /> : <Eye size={15} />}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void copyRow(row)}
-                              aria-label={`Copy ${row.name} assignment`}
-                              className={iconBtn}
-                            >
-                              {copiedName === row.name ? (
-                                <Check size={15} className="text-pine" />
-                              ) : (
-                                <Copy size={15} />
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void startEdit(row)}
-                              aria-label={`Edit ${row.name}`}
-                              className={iconBtn}
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setArmedDelete(row.name)}
-                              aria-label={`Delete ${row.name}`}
-                              className={`${iconBtn} hover:text-danger`}
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                      {isEditing && (
-                        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                          <textarea
-                            value={draft}
-                            onChange={(e) => setDraft(e.target.value)}
-                            rows={2}
-                            className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 font-mono text-sm text-ink focus:border-ink"
-                            aria-label={`New value for ${row.name}`}
-                          />
-                          <div className="flex gap-2 sm:flex-col">
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void saveEdit(row.name)}
-                              className="press inline-flex h-9 items-center justify-center rounded-md bg-ink px-3.5 text-sm font-medium text-white hover:opacity-85 disabled:opacity-50"
-                            >
-                              Save
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingName(null)}
-                              className="press inline-flex h-9 items-center justify-center rounded-md border border-line px-3.5 text-sm font-medium text-ink-2 hover:border-ink hover:text-ink"
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-
-          <form
-            onSubmit={onAdd}
-            className="mt-4 rounded-lg border border-line bg-surface p-4"
-          >
-            <h2 className="text-sm font-medium text-ink">
-              Add variable to {branch}/{env}
-            </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-[220px_1fr_auto] sm:items-end">
-              <div>
-                <label htmlFor="var-name" className="block text-sm font-medium text-ink">
-                  Name
-                </label>
-                <input
-                  id="var-name"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="DATABASE_URL"
-                  className={`${inputClass} font-mono`}
-                />
-              </div>
-              <div>
-                <label htmlFor="var-value" className="block text-sm font-medium text-ink">
-                  Value
-                </label>
-                <input
-                  id="var-value"
-                  type="text"
-                  value={newValue}
-                  onChange={(e) => setNewValue(e.target.value)}
-                  placeholder="Encrypted on this device before it leaves"
-                  className={`${inputClass} font-mono`}
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={busy || !newName.trim()}
-                className="press inline-flex h-10 items-center gap-1.5 rounded-md bg-ink px-4 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-50"
-              >
-                <Plus size={15} /> Add
-              </button>
-            </div>
-            <p className="mt-2.5 text-xs text-ink-3">
-              The value is encrypted with this repository&rsquo;s key before it is
-              sent. The server only ever stores ciphertext.
-            </p>
-          </form>
-        </>
-      )}
-
-      {access === "owner" && repoDek && (
-        <section
-          aria-labelledby="shares-heading"
-          className="mt-8 rounded-lg border border-line bg-surface p-4 sm:p-5"
-        >
-          <h2 id="shares-heading" className="flex items-center gap-2 font-medium text-ink">
-            <Users size={16} className="text-ink-3" /> Sharing
-          </h2>
-          <p className="mt-1.5 max-w-[64ch] text-sm leading-relaxed text-ink-2">
-            Sharing wraps this repository&rsquo;s key to a collaborator&rsquo;s
-            identity key (ECDH). They decrypt on their own devices — the
-            server only stores the wrapped blob. Revoking deletes their
-            wrapped key; it cannot un-copy values already downloaded.
-          </p>
-
-          {shares.length > 0 && (
-            <ul className="mt-4 divide-y divide-line rounded-md border border-line">
-              {shares.map((share) => (
-                <li key={share.id} className="flex items-center gap-3 px-3.5 py-2.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-ink">
-                      {share.grantee_display_name ?? share.grantee_email ?? share.grantee_user_id}
-                    </span>
-                    <span className="block truncate text-xs text-ink-3">
-                      {share.grantee_email} · shared{" "}
-                      <span className="tnum">
-                        {new Date(share.created_at).toLocaleDateString()}
+              {TABS.map((t) => {
+                if (t.key === "access" && access !== "owner") return null;
+                const Icon = t.icon;
+                const active = tab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setError(null);
+                      setTab(t.key);
+                    }}
+                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                      active ? "text-ink" : "text-ink-2 hover:text-ink"
+                    }`}
+                  >
+                    <Icon
+                      size={14}
+                      className={active ? "text-pine" : "text-ink-3"}
+                    />
+                    {t.label}
+                    {t.key === "prs" && openPrCount > 0 && (
+                      <span className="tnum rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink">
+                        {openPrCount}
                       </span>
-                    </span>
-                  </span>
-                  {armedRevoke === share.id ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void revokeShare(share.id)}
-                        className="press inline-flex h-8 items-center rounded-md bg-danger px-2.5 text-xs font-medium text-white disabled:opacity-50"
-                      >
-                        Confirm revoke
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setArmedRevoke(null)}
-                        className={iconBtn}
-                        aria-label="Cancel revoke"
-                      >
-                        <X size={15} />
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setArmedRevoke(share.id)}
-                      className="press inline-flex h-8 items-center rounded-md border border-line px-2.5 text-xs font-medium text-ink-2 transition-colors hover:border-danger hover:text-danger"
-                    >
-                      Revoke
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+                    )}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-2 bottom-0 left-2 h-0.5 bg-ink"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
-            <div className="flex-1">
-              <label htmlFor="share-email" className="block text-sm font-medium text-ink">
-                Collaborator email
-              </label>
-              <input
-                id="share-email"
-                type="email"
-                value={shareEmail}
-                onChange={(e) => setShareEmail(e.target.value)}
-                placeholder="teammate@company.com"
-                className={inputClass}
+            {tab === "variables" && (
+              <VariablesPanel
+                repoId={repo.id}
+                repoDek={repoDek}
+                branch={branch}
+                onBranchChange={setBranch}
+                branches={branches}
+                env={env}
+                onEnvChange={setEnv}
+                rows={rows}
+                onReload={reloadWorkspaceData}
+                onError={setError}
               />
-            </div>
-            <button
-              type="button"
-              onClick={() => void onLookup()}
-              disabled={busy || !identityReady}
-              className="press inline-flex h-10 items-center justify-center rounded-md border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-ink disabled:opacity-50"
-            >
-              Look up
-            </button>
-          </div>
-          {!identityReady && (
-            <p className="mt-2 text-xs text-ink-3">
-              Your identity key is not ready in this tab — unlock again to
-              enable sharing.
-            </p>
-          )}
-          {lookupError && (
-            <p role="alert" className="mt-2.5 text-sm text-danger">
-              {lookupError}
-            </p>
-          )}
-          {lookup && (
-            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface-2/50 px-3.5 py-3">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">
-                  {lookup.displayName ?? lookup.email}
-                </span>
-                <span className="block truncate text-xs text-ink-3">
-                  {lookup.email} ·{" "}
-                  {lookup.publicKey
-                    ? "identity key ready"
-                    : "no identity key yet — ask them to sign in and unlock their vault once"}
-                </span>
-              </span>
-              <button
-                type="button"
-                disabled={busy || !lookup.publicKey || !identityReady}
-                onClick={() => void shareWith(lookup)}
-                className="press inline-flex h-9 items-center rounded-md bg-ink px-3.5 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-50"
-              >
-                Share key
-              </button>
-            </div>
-          )}
-          {shareMsg && (
-            <p role="status" className="mt-2.5 text-sm text-ink-2">
-              {shareMsg}
-            </p>
-          )}
+            )}
 
-          {repo?.org_id && (
-            <div className="mt-4 border-t border-line pt-4">
-              <button
-                type="button"
-                disabled={busy || !identityReady}
-                onClick={() => void shareToOrg()}
-                className="press inline-flex h-10 items-center gap-1.5 rounded-md border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-ink disabled:opacity-50"
-              >
-                <Users size={15} /> Share to all organization members with keys
-              </button>
-              <p className="mt-2 text-xs text-ink-3">
-                Wraps the key individually for every member who has set up an
-                identity key. Members without one are skipped.
-              </p>
-            </div>
-          )}
-        </section>
+            {tab === "branches" && (
+              <BranchesPanel
+                repoId={repo.id}
+                repoDek={repoDek}
+                access={access}
+                branches={branches}
+                activeBranch={branch}
+                onSelectCell={(b, e) => {
+                  setBranch(b);
+                  setEnv(e);
+                  setTab("variables");
+                }}
+                onReload={reloadWorkspaceData}
+                onError={setError}
+              />
+            )}
+
+            {tab === "commits" && (
+              <CommitsPanel
+                repoId={repo.id}
+                commits={commits}
+                onReload={reloadWorkspaceData}
+                onError={setError}
+              />
+            )}
+
+            {tab === "prs" && (
+              <PullRequestsPanel
+                repoId={repo.id}
+                repoDek={repoDek}
+                access={access}
+                branches={branches}
+                pullRequests={pullRequests}
+                onReload={reloadWorkspaceData}
+                onError={setError}
+              />
+            )}
+
+            {tab === "access" && access === "owner" && (
+              <AccessPanel
+                repo={repo}
+                repoDek={repoDek}
+                meId={me?.user.id}
+                identityReady={identityReady}
+                shares={shares}
+                policies={policies}
+                onReloadShares={loadShares}
+                onReloadPolicies={async () => {
+                  await loadPolicies();
+                  await loadAudit();
+                }}
+                onError={setError}
+              />
+            )}
+
+            {tab === "audit" && <AuditPanel events={auditEvents} />}
+
+            {tab === "settings" && (
+              <SettingsPanel
+                repo={repo}
+                access={access}
+                branch={branch}
+                env={env}
+                onError={setError}
+              />
+            )}
+          </>
+        )
       )}
     </div>
   );

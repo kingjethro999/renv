@@ -1,9 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Lock, LockOpen, Plus } from "lucide-react";
+import {
+  Building2,
+  FolderGit2,
+  KeyRound,
+  Loader2,
+  Lock,
+  LockOpen,
+  Plus,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import {
   generateDek,
   getVaultDek,
@@ -14,6 +24,7 @@ import {
   clearVaultDek,
 } from "@/lib/vault";
 import { ensureIdentityPrivate } from "@/lib/identity";
+import { SpotlightCard } from "@/components/fx/SpotlightCard";
 
 interface Me {
   user: { id: string; email: string | null; displayName: string | null };
@@ -40,6 +51,23 @@ interface OrgListItem {
 
 type Stage = "loading" | "setup" | "unlock" | "ready";
 
+function passphraseStrength(pass: string): { score: number; label: string } {
+  if (!pass) return { score: 0, label: "Enter at least 10 characters" };
+  let score = 0;
+  if (pass.length >= 10) score += 1;
+  if (pass.length >= 16) score += 1;
+  if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) score += 1;
+  if (/[0-9]/.test(pass) && /[^A-Za-z0-9]/.test(pass)) score += 1;
+  const labels = [
+    "Too short (min 10 chars)",
+    "Minimum met",
+    "Fair",
+    "Strong",
+    "Very strong",
+  ];
+  return { score, label: labels[score] ?? "Fair" };
+}
+
 export default function AppHomePage() {
   const router = useRouter();
   const [stage, setStage] = useState<Stage>("loading");
@@ -49,9 +77,12 @@ export default function AppHomePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [repos, setRepos] = useState<Repo[]>([]);
+  const [search, setSearch] = useState("");
   const [newName, setNewName] = useState("");
+  const [newOrgId, setNewOrgId] = useState("");
   const [orgs, setOrgs] = useState<OrgListItem[]>([]);
   const [newOrgName, setNewOrgName] = useState("");
+  const [identityReady, setIdentityReady] = useState(false);
 
   const loadRepos = useCallback(async () => {
     const res = await fetch("/api/repos");
@@ -80,8 +111,10 @@ export default function AppHomePage() {
         const data = (await res.json()) as Me;
         if (cancelled) return;
         setMe(data);
-        if (getVaultDek()) {
-          await ensureIdentityPrivate(getVaultDek()!).catch(() => null);
+        const dek = getVaultDek();
+        if (dek) {
+          const idKey = await ensureIdentityPrivate(dek).catch(() => null);
+          if (!cancelled) setIdentityReady(Boolean(idKey));
           await loadRepos();
           await loadOrgs();
           if (!cancelled) setStage("ready");
@@ -102,7 +135,8 @@ export default function AppHomePage() {
 
   const finishUnlock = async (dek: CryptoKey) => {
     setVaultDek(dek);
-    await ensureIdentityPrivate(dek).catch(() => null);
+    const idKey = await ensureIdentityPrivate(dek).catch(() => null);
+    setIdentityReady(Boolean(idKey));
     await loadRepos();
     await loadOrgs();
     setStage("ready");
@@ -136,7 +170,9 @@ export default function AppHomePage() {
     e.preventDefault();
     setError(null);
     if (passphrase.length < 10) {
-      setError("Vault passphrase must be at least 10 characters. It is the only key to your encrypted values — there is no recovery by the server.");
+      setError(
+        "Vault passphrase must be at least 10 characters. It is the only key to your encrypted values, and the server cannot reset it."
+      );
       return;
     }
     if (passphrase !== confirm) {
@@ -190,7 +226,11 @@ export default function AppHomePage() {
       const res = await fetch("/api/repos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newName.trim(), wrappedKey }),
+        body: JSON.stringify({
+          name: newName.trim(),
+          wrappedKey,
+          ...(newOrgId ? { orgId: newOrgId } : {}),
+        }),
       });
       const data = (await res.json().catch(() => null)) as {
         error?: string;
@@ -211,187 +251,301 @@ export default function AppHomePage() {
   const lockVault = () => {
     clearVaultDek();
     setPassphrase("");
+    setIdentityReady(false);
     setStage("unlock");
   };
 
+  const orgMap = useMemo(
+    () => new Map(orgs.map((o) => [o.id, o])),
+    [orgs]
+  );
+
+  const filteredRepos = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return repos;
+    return repos.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q)
+    );
+  }, [repos, search]);
+
   const inputClass =
-    "mt-1.5 h-11 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 focus:border-ink";
+    "mt-1.5 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none";
   const primaryClass =
-    "press inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ink px-4 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50";
+    "press inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink px-4 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50";
 
   if (stage === "loading") {
     return (
-      <div className="flex items-center gap-2 py-16 text-sm text-ink-2">
-        <Loader2 size={16} className="animate-spin" /> Loading your vault…
+      <div className="space-y-4 py-12">
+        <div className="h-20 animate-pulse rounded-xl border border-line bg-surface" />
+        <div className="h-44 animate-pulse rounded-xl border border-line bg-surface" />
       </div>
     );
   }
 
   if (stage === "setup" || stage === "unlock") {
     const isSetup = stage === "setup";
+    const strength = passphraseStrength(passphrase);
     return (
       <div className="mx-auto max-w-md pt-10">
-        <div className="rounded-lg border border-line bg-surface p-6 sm:p-8">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-surface-2 text-ink">
-            {isSetup ? <Lock size={20} /> : <LockOpen size={20} />}
-          </span>
-          <h1 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-ink">
-            {isSetup ? "Create your vault passphrase" : "Unlock your vault"}
-          </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-            {isSetup
-              ? "This passphrase derives the key that encrypts everything you store. It never leaves your device — if you lose it, your encrypted values are unrecoverable. There is no server-side reset, by design."
-              : "Enter your vault passphrase to decrypt and unwrap your repository keys in this browser tab. It is never sent to the server."}
-          </p>
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-md border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
-            >
-              {error}
+        <div className="bezel-frame rounded-2xl border border-line-strong/60 p-1.5">
+          <div className="rounded-xl border border-line bg-surface p-6 sm:p-8">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-ink">
+              {isSetup ? <Lock size={20} /> : <LockOpen size={20} />}
+            </span>
+            <h1 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-ink">
+              {isSetup ? "Create your vault passphrase" : "Unlock your vault"}
+            </h1>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+              {isSetup
+                ? "This passphrase derives the key that wraps everything you store. It never leaves your device, and there is no server-side reset if lost."
+                : "Enter your vault passphrase to decrypt and unwrap your repository keys in this browser tab. It is never sent to the server."}
             </p>
-          )}
-          <form onSubmit={isSetup ? onSetup : onUnlock} className="mt-5 space-y-4">
-            <div>
-              <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
-                Vault passphrase
-              </label>
-              <input
-                id="vault-pass"
-                type="password"
-                required
-                autoComplete={isSetup ? "new-password" : "current-password"}
-                value={passphrase}
-                onChange={(e) => setPassphrase(e.target.value)}
-                placeholder="At least 10 characters"
-                className={inputClass}
-              />
-            </div>
-            {isSetup && (
+            {error && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+              >
+                {error}
+              </p>
+            )}
+            <form onSubmit={isSetup ? onSetup : onUnlock} className="mt-5 space-y-4">
               <div>
-                <label htmlFor="vault-confirm" className="block text-sm font-medium text-ink">
-                  Confirm passphrase
+                <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
+                  Vault passphrase
                 </label>
                 <input
-                  id="vault-confirm"
+                  id="vault-pass"
                   type="password"
                   required
-                  autoComplete="new-password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Repeat it exactly"
+                  autoComplete={isSetup ? "new-password" : "current-password"}
+                  value={passphrase}
+                  onChange={(e) => setPassphrase(e.target.value)}
+                  placeholder="At least 10 characters"
                   className={inputClass}
                 />
+                {isSetup && (
+                  <div className="mt-2">
+                    <div className="grid grid-cols-4 gap-1">
+                      {[1, 2, 3, 4].map((step) => (
+                        <span
+                          key={step}
+                          className={`h-1 rounded-full transition-colors ${
+                            strength.score >= step ? "bg-pine" : "bg-line"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] text-ink-3">
+                      {strength.label}
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
-            <button type="submit" disabled={busy} className={`${primaryClass} w-full`}>
-              {busy && <Loader2 size={16} className="animate-spin" />}
-              {isSetup ? "Create vault" : "Unlock vault"}
-            </button>
-          </form>
+              {isSetup && (
+                <div>
+                  <label htmlFor="vault-confirm" className="block text-sm font-medium text-ink">
+                    Confirm passphrase
+                  </label>
+                  <input
+                    id="vault-confirm"
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    placeholder="Repeat it exactly"
+                    className={inputClass}
+                  />
+                </div>
+              )}
+              <button type="submit" disabled={busy} className={`${primaryClass} h-11 w-full`}>
+                {busy && <Loader2 size={16} className="animate-spin" />}
+                {isSetup ? "Create vault" : "Unlock vault"}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="space-y-8">
+      {/* Workspace header + telemetry bar */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="title text-2xl font-semibold text-ink">Repositories</h1>
+          <h1 className="title text-2xl font-semibold text-ink sm:text-3xl">
+            Workspace
+          </h1>
           <p className="mt-1 text-sm text-ink-2">
-            Signed in as {me?.user.email ?? "you"}. Vault unlocked in this tab
-            only.
+            Signed in as <span className="font-mono text-ink">{me?.user.email ?? "you"}</span>.
+            Keys live in memory for this tab only.
           </p>
         </div>
         <button
           type="button"
           onClick={lockVault}
-          className="press inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:border-ink hover:text-ink"
+          className="press inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-ink-2 transition-colors hover:border-ink hover:text-ink"
         >
           <Lock size={14} /> Lock vault
         </button>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-line bg-surface p-4">
+          <p className="font-mono text-[11px] text-ink-3 uppercase">Repositories</p>
+          <p className="tnum mt-1 text-2xl font-semibold text-ink">{repos.length}</p>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-4">
+          <p className="font-mono text-[11px] text-ink-3 uppercase">Organizations</p>
+          <p className="tnum mt-1 text-2xl font-semibold text-ink">{orgs.length}</p>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-4">
+          <p className="font-mono text-[11px] text-ink-3 uppercase">Vault status</p>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-sm font-medium text-pine">
+            <ShieldCheck size={15} /> Unlocked locally
+          </p>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-4">
+          <p className="font-mono text-[11px] text-ink-3 uppercase">Identity key</p>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-sm font-medium text-ink">
+            <KeyRound size={15} className={identityReady ? "text-pine" : "text-ink-3"} />
+            {identityReady ? "ECDH P-256 active" : "Initializing"}
+          </p>
+        </div>
+      </div>
+
       {error && (
         <p
           role="alert"
-          className="mt-5 rounded-md border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+          className="rounded-lg border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
         >
           {error}
         </p>
       )}
 
-      <form
-        onSubmit={onCreateRepo}
-        className="mt-6 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-end"
-      >
-        <div className="flex-1">
-          <label htmlFor="repo-name" className="block text-sm font-medium text-ink">
-            New repository
-          </label>
-          <input
-            id="repo-name"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="backend"
-            maxLength={80}
-            className={inputClass}
-          />
+      {/* Repositories section */}
+      <section aria-labelledby="repos-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="repos-heading" className="text-lg font-semibold text-ink">
+            Repositories
+          </h2>
+          <div className="relative w-full sm:w-64">
+            <Search
+              size={14}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-3"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter repositories..."
+              aria-label="Filter repositories"
+              className="h-9 w-full rounded-lg border border-line bg-surface pr-3 pl-8 text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+            />
+          </div>
         </div>
-        <button type="submit" disabled={busy || !newName.trim()} className={primaryClass}>
-          <Plus size={16} /> Create repository
-        </button>
-      </form>
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-line bg-surface">
-        {repos.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-ink-2">
-            No repositories yet. Create your first one above — its encryption
-            key is generated here and wrapped to your vault.
-          </p>
+        <form
+          onSubmit={onCreateRepo}
+          className="grid gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-[1fr_200px_auto] sm:items-end"
+        >
+          <div>
+            <label htmlFor="repo-name" className="block text-sm font-medium text-ink">
+              New repository
+            </label>
+            <input
+              id="repo-name"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="backend"
+              maxLength={80}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="repo-org" className="block text-sm font-medium text-ink">
+              Owner scope
+            </label>
+            <select
+              id="repo-org"
+              value={newOrgId}
+              onChange={(e) => setNewOrgId(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Personal</option>
+              {orgs.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" disabled={busy || !newName.trim()} className={primaryClass}>
+            <Plus size={16} /> Create repository
+          </button>
+        </form>
+
+        {filteredRepos.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-line bg-surface px-4 py-12 text-center text-sm text-ink-2">
+            {repos.length === 0
+              ? "No repositories yet. Create your first one above; its key is generated locally and wrapped to your vault."
+              : "No repositories match your filter."}
+          </div>
         ) : (
-          <ul className="divide-y divide-line">
-            {repos.map((repo) => (
-              <li key={repo.id}>
-                <Link
-                  href={`/app/repos/${repo.id}`}
-                  className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/60"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-ink">
-                      {me?.user.email?.split("@")[0] ?? "you"}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredRepos.map((repo) => {
+              const org = repo.org_id ? orgMap.get(repo.org_id) : null;
+              return (
+                <Link key={repo.id} href={`/app/repos/${repo.id}`} className="block">
+                  <SpotlightCard className="h-full p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-canvas text-ink">
+                        <FolderGit2 size={15} />
+                      </span>
+                      <span className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-2 uppercase">
+                        {repo.access ?? "owner"}
+                      </span>
+                    </div>
+                    <p className="mt-3.5 truncate font-mono text-sm font-semibold text-ink">
+                      {org ? org.slug : me?.user.email?.split("@")[0] ?? "you"}
                       <span className="text-ink-3">/</span>
                       {repo.slug}
-                    </span>
-                    <span className="mt-0.5 block truncate text-sm text-ink-3">
+                    </p>
+                    <p className="mt-1 truncate text-xs text-ink-3">
                       {repo.name} · created{" "}
                       <span className="tnum">
                         {new Date(repo.created_at).toLocaleDateString()}
                       </span>
-                    </span>
-                  </span>
-                  <span className="font-mono text-xs text-ink-3">encrypted</span>
+                    </p>
+                    <p className="mt-4 flex items-center gap-1.5 font-mono text-[11px] text-pine">
+                      <ShieldCheck size={12} />
+                      AES-256-GCM wrapped
+                    </p>
+                  </SpotlightCard>
                 </Link>
-              </li>
-            ))}
-          </ul>
+              );
+            })}
+          </div>
         )}
-      </div>
+      </section>
 
-      <section aria-labelledby="orgs-heading" className="mt-12">
-        <h2 id="orgs-heading" className="title text-xl font-semibold text-ink">
-          Organizations
-        </h2>
-        <p className="mt-1 text-sm text-ink-2">
-          Group repositories and teammates. Membership alone does not
-          decrypt — repository keys are shared to each member&rsquo;s
-          identity from the repository page.
-        </p>
+      {/* Organizations section */}
+      <section aria-labelledby="orgs-heading" className="space-y-4 border-t border-line pt-8">
+        <div>
+          <h2 id="orgs-heading" className="text-lg font-semibold text-ink">
+            Organizations
+          </h2>
+          <p className="mt-1 text-sm text-ink-2">
+            Group repositories and teammates. Membership alone does not decrypt
+            values; keys are shared per repository to each member&rsquo;s identity.
+          </p>
+        </div>
 
         <form
           onSubmit={onCreateOrg}
-          className="mt-4 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:items-end"
         >
           <div className="flex-1">
             <label htmlFor="org-name" className="block text-sm font-medium text-ink">
@@ -411,35 +565,35 @@ export default function AppHomePage() {
           </button>
         </form>
 
-        <div className="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
-          {orgs.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-ink-2">
-              No organizations yet. Create one to group repositories and
-              invite teammates.
-            </p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {orgs.map((org) => (
-                <li key={org.id}>
-                  <Link
-                    href={`/app/orgs/${org.id}`}
-                    className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-2/60"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-ink">
-                        {org.name}
-                      </span>
-                      <span className="mt-0.5 block truncate font-mono text-xs text-ink-3">
-                        {org.slug} · role {org.role}
-                      </span>
+        {orgs.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-line bg-surface px-4 py-8 text-center text-sm text-ink-2">
+            No organizations yet. Create one to group repositories and invite
+            teammates.
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {orgs.map((org) => (
+              <Link key={org.id} href={`/app/orgs/${org.id}`} className="block">
+                <SpotlightCard className="h-full p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-canvas text-ink">
+                      <Building2 size={15} />
                     </span>
-                    <span className="font-mono text-xs text-ink-3">open</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+                    <span className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-2 uppercase">
+                      {org.role}
+                    </span>
+                  </div>
+                  <p className="mt-3.5 truncate text-sm font-semibold text-ink">
+                    {org.name}
+                  </p>
+                  <p className="mt-1 truncate font-mono text-xs text-ink-3">
+                    {org.slug}
+                  </p>
+                </SpotlightCard>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -1,10 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Renv design tokens (Tailwind v4 @theme) — OpenRouter/GitHub register:
- * near-monochrome neutrals, hairline borders, one committed accent (pine,
- * used sparingly), square-ish corners, no decorative shadows.
- * Dark is reserved for real terminal surfaces and the footer.
+ * Renv design tokens (Tailwind v4 @theme):
+ * chalk canvas, pure surfaces, obsidian dark terminal layers, hairline borders,
+ * pine accent on light, and terminal mint on dark.
  */
 @theme {
   --color-canvas: #fafafa;
@@ -35,14 +34,14 @@
   --font-display: var(--font-geist), ui-sans-system, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius-card: 8px;
-  --radius-chip: 6px;
+  --radius-card: 12px;
+  --radius-chip: 8px;
 
   --shadow-card: none;
   --shadow-lift: none;
-  --shadow-pop: 0 8px 30px rgb(0 0 0 / 0.18);
+  --shadow-pop: 0 12px 36px rgb(0 0 0 / 0.14);
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -100,7 +99,7 @@ footer .grid > * {
   min-width: 0;
 }
 
-/* Display type: tight tracking, balanced (OpenRouter register). */
+/* Display type: tight tracking, balanced. */
 .display {
   font-family: var(--font-display);
   letter-spacing: -0.04em;
@@ -123,22 +122,36 @@ footer .grid > * {
   font-variant-numeric: tabular-nums;
 }
 
-/* Solid chrome bars (no glass decoration). */
-.material-bar {
-  background: var(--color-surface);
-}
-
-.material-dark {
-  background: var(--color-night);
-}
-
-/* Press feedback on pointer-down. */
+/* Tactile press feedback on pointer-down. */
 .press {
-  transition: transform 120ms var(--ease-enter);
+  transition: transform 140ms var(--ease-enter);
 }
 
 .press:active {
-  transform: scale(0.98);
+  transform: scale(0.975);
+}
+
+/* Hover spotlight reveal gated to fine pointers. */
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover .spotlight-glow {
+    opacity: 1;
+  }
+}
+
+/* Subtle architectural bezel frame echoing the hero CTA recessed tray. */
+.bezel-frame {
+  background: linear-gradient(180deg, #f4f4f5 0%, #e9e9ec 100%);
+  box-shadow:
+    0 18px 44px rgb(9 9 11 / 0.06),
+    0 2px 8px rgb(9 9 11 / 0.03),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.bezel-frame-dark {
+  background: linear-gradient(180deg, #161618 0%, #0d0d0f 100%);
+  box-shadow:
+    0 20px 50px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
 /* Masked secret values: real dots, never the value. */
@@ -148,36 +161,9 @@ footer .grid > * {
   user-select: none;
 }
 
-/*
- * Entrance reveal: resting state is fully visible. `.reveal-in` (added by
- * the Reveal component on first intersection) plays a one-shot rise once.
- * No-JS, pre-hydration, and captures therefore always show content.
- */
-.reveal-in {
-  animation-name: reveal-in;
-  animation-duration: 0.6s;
-  animation-timing-function: var(--ease-out-expo);
-  animation-fill-mode: both;
-}
-
-@keyframes reveal-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--reveal-y, 16px));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .reveal-in {
-    animation: none;
   }
 
   *,
@@ -244,5 +230,9 @@ html.lenis body {
 }
 
 .renv-marquee-track {
-  animation: renv-marquee 30s linear infinite;
+  animation: renv-marquee 32s linear infinite;
+}
+
+.renv-marquee-wrap:hover .renv-marquee-track {
+  animation-play-state: paused;
 }

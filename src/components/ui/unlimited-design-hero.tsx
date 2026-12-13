@@ -3,11 +3,10 @@
 /* eslint-disable @next/next/no-img-element -- ported 21st component: data-URI avatars, fixed showcase bitmaps, and marquee logos use plain img by design */
 
 /**
- * UnlimitedDesignHero — choreographed hero ported from 21st (Shader Builder
+ * UnlimitedDesignHero: choreographed hero ported from 21st (Shader Builder
  * "Waves"), retuned to Renv's register: monochrome ink/pine waves on paper,
  * Geist type, real product screenshots in the showcase pill, integration
- * logos in the marquee pill, team-initial avatars. Pricing modal remains
- * unreachable in Renv usage (CTA routes to /login via onCtaClick).
+ * logos in the marquee pill, and team-initial avatars.
  */
 import React, {
   forwardRef,
@@ -132,7 +131,7 @@ void main() {
 `;
 
 const WAVES_FRAGMENT_SHADER = `
-// "Waves" — made with the 21st.dev Shader Builder
+// "Waves", made with the 21st.dev Shader Builder
 // Packed WebGL1 uniforms (the shader exposes readable u_* aliases as macros):
 //   u_colors[8] (first 4 used)
 //   vec3(0.035, 0.035, 0.035)
@@ -536,8 +535,24 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
     let rafId: number | null = null;
     let elapsedMs = 0;
     let lastTimestamp: number | null = null;
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+    let smoothMouseX = 0;
+    let smoothMouseY = 0;
+    let targetPresence = 0;
+    let smoothPresence = 0;
 
     const drawFrame = (seconds: number) => {
+      smoothMouseX += (targetMouseX - smoothMouseX) * 0.08;
+      smoothMouseY += (targetMouseY - smoothMouseY) * 0.08;
+      smoothPresence += (targetPresence - smoothPresence) * 0.08;
+
+      if (uSpaceLoc) {
+        gl.uniform4f(uSpaceLoc, -0.13, 0.05, smoothMouseX, smoothMouseY);
+      }
+      if (uCursorLoc) {
+        gl.uniform4f(uCursorLoc, smoothPresence, 3.0, 0.42, 0.56);
+      }
       if (uSceneLoc) {
         gl.uniform4f(
           uSceneLoc,
@@ -549,6 +564,26 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+
+    const parent = canvas.parentElement;
+    const onPointerMove = (e: PointerEvent) => {
+      if (reduceMotion || e.pointerType !== "mouse") return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      targetMouseX = Math.max(-1, Math.min(1, nx));
+      targetMouseY = Math.max(-1, Math.min(1, ny));
+      targetPresence = 0.7;
+    };
+    const onPointerLeave = () => {
+      targetPresence = 0;
+    };
+
+    if (parent && !reduceMotion) {
+      parent.addEventListener("pointermove", onPointerMove);
+      parent.addEventListener("pointerleave", onPointerLeave);
+    }
 
     const tick = (now: number) => {
       if (document.hidden) {
@@ -606,6 +641,10 @@ const WavesShaderBackground: React.FC<WavesShaderBackgroundProps> = ({
       stopLoop();
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (parent && !reduceMotion) {
+        parent.removeEventListener("pointermove", onPointerMove);
+        parent.removeEventListener("pointerleave", onPointerLeave);
+      }
       if (buffer) gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);
@@ -944,7 +983,7 @@ const AnimatedLeaderAvatar: React.FC<AnimatedLeaderAvatarProps> = ({
 
   return (
     <div
-      title={`${avatar.name} — ${avatar.role}`}
+      title={`${avatar.name} (${avatar.role})`}
       onAnimationEnd={() => setEntered(true)}
       className="relative h-[30px] w-[30px] shrink-0 overflow-hidden rounded-full ring-[1.5px] ring-[#E2E2E2] transition-transform duration-200 hover:z-20 hover:-translate-y-0.5 dark:ring-[#2A2A30]"
       style={{
@@ -972,22 +1011,22 @@ const AnimatedLeaderAvatar: React.FC<AnimatedLeaderAvatarProps> = ({
 const DEFAULT_SLIDES: ShowcaseSlide[] = [
   {
     id: "env-production",
-    title: "acme/backend — production",
-    category: "Encrypted · main branch",
+    title: "acme/backend (production)",
+    category: "Encrypted, main branch",
     imageSrc: "/showcase/env-production.png",
     alt: "Renv repository window showing production environment variables, every value masked and encrypted on device",
   },
   {
     id: "env-staging",
-    title: "acme/backend — staging",
-    category: "Encrypted · main branch",
+    title: "acme/backend (staging)",
+    category: "Encrypted, main branch",
     imageSrc: "/showcase/env-staging.png",
     alt: "Renv repository window showing staging environment variables, every value masked and encrypted on device",
   },
   {
     id: "env-development",
-    title: "acme/backend — development",
-    category: "Encrypted · main branch",
+    title: "acme/backend (development)",
+    category: "Encrypted, main branch",
     imageSrc: "/showcase/env-development.png",
     alt: "Renv repository window showing development environment variables, every value masked and encrypted on device",
   },
@@ -1109,7 +1148,7 @@ export const UnlimitedDesignHero = forwardRef<
       headlineBottomLeft = "for",
       headlineBottomRight = "Solid Startups",
       subtitleLine1 = "We help startups and brands create beautiful,",
-      subtitleLine2 = "functional products — fast and hassle-free.",
+      subtitleLine2 = "functional products fast and reliably.",
       ctaText = "Choose your plan",
       trustedText = "Trusted by Leaders",
       showcaseSlides = DEFAULT_SLIDES,
@@ -1271,8 +1310,8 @@ export const UnlimitedDesignHero = forwardRef<
     const resolvedStatusLabel =
       statusText ??
       (isBookingOpen
-        ? `Booking Open — ${spotsLeft} ${spotsLeft === 1 ? "Spot" : "Spots"} Left`
-        : "Currently Fully Booked — Join Waitlist");
+        ? `Booking Open: ${spotsLeft} ${spotsLeft === 1 ? "Spot" : "Spots"} Left`
+        : "Currently Fully Booked: Join Waitlist");
 
     const repeatedLogos = [...logos, ...logos, ...logos];
     const subtitleWordsLine1 = subtitleLine1.split(" ");
@@ -1307,7 +1346,7 @@ export const UnlimitedDesignHero = forwardRef<
           key={animCycleKey}
           className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-col items-center"
         >
-          {/* 1. Top Availability Status Badge — Frame-In + Typewriter Stream */}
+          {/* 1. Top Availability Status Badge: Frame-In + Typewriter Stream */}
           <button
             type="button"
             onClick={handleReplayEntrance}
@@ -1337,7 +1376,7 @@ export const UnlimitedDesignHero = forwardRef<
             <TypewriterStreamText
               text={
                 confirmedPlan
-                  ? `Spot Reserved — ${confirmedPlan.name} Selected`
+                  ? `Selected: ${confirmedPlan.name}`
                   : resolvedStatusLabel
               }
               startDelayMs={110}
@@ -1354,7 +1393,7 @@ export const UnlimitedDesignHero = forwardRef<
           >
             {/* ROW 1: "GitHub," + [Pill 1: Repo Showcase Carousel] + "for your" */}
             <span className="flex flex-wrap items-center justify-center gap-x-[26px] gap-y-3 sm:gap-x-[34px]">
-              {/* "GitHub," — Staggered Character Typing Reveal */}
+              {/* "GitHub," Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineTopLeft}
                 delay={0.08}
@@ -1363,14 +1402,14 @@ export const UnlimitedDesignHero = forwardRef<
                 className="text-[54px] leading-[1.05] text-[#050505] dark:text-[#FAFAFA] sm:text-[82px] md:text-[100px]"
               />
 
-              {/* PILL 1: Vertical Repository Showcase Carousel — Frame-In Spring Pop */}
+              {/* PILL 1: Vertical Repository Showcase Carousel, Frame-In Spring Pop */}
               <button
                 type="button"
                 onClick={advanceSlide}
                 onMouseEnter={() => setIsPill1Hovered(true)}
                 onMouseLeave={() => setIsPill1Hovered(false)}
                 onAnimationEnd={() => setPill1Entered(true)}
-                aria-label={`Featured design work showcase (${
+                aria-label={`Repository showcase (${
                   showcaseSlides[currentSlide]?.title || "Slide"
                 }). Click to switch slide.`}
                 className={cn(
@@ -1420,7 +1459,7 @@ export const UnlimitedDesignHero = forwardRef<
                 />
               </button>
 
-              {/* "for your" — Staggered Character Typing Reveal */}
+              {/* "for your" Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineTopRight}
                 delay={0.26}
@@ -1432,7 +1471,7 @@ export const UnlimitedDesignHero = forwardRef<
 
             {/* ROW 2: "environment" + [Pill 2: Integration Logo Marquee] + "variables." */}
             <span className="mt-[14px] flex flex-wrap items-center justify-center gap-x-[24px] gap-y-3 sm:mt-[22px] sm:gap-x-[32px]">
-              {/* "environment" — Staggered Character Typing Reveal */}
+              {/* "environment" Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineBottomLeft}
                 delay={0.34}
@@ -1441,7 +1480,7 @@ export const UnlimitedDesignHero = forwardRef<
                 className="text-[54px] leading-[1.05] text-[#525252] dark:text-[#A6A6AE] sm:text-[82px] md:text-[100px]"
               />
 
-              {/* PILL 2: Dark Infinite Integration Logo Marquee — Frame-In Spring Pop */}
+              {/* PILL 2: Dark Infinite Integration Logo Marquee, Frame-In Spring Pop */}
               <div
                 role="region"
                 aria-label="Partner startup logos"
@@ -1496,7 +1535,7 @@ export const UnlimitedDesignHero = forwardRef<
                 />
               </div>
 
-              {/* "variables." — Staggered Character Typing Reveal */}
+              {/* "variables." Staggered Character Typing Reveal */}
               <TypedHeadlineSegment
                 text={headlineBottomRight}
                 delay={0.44}
@@ -1507,7 +1546,7 @@ export const UnlimitedDesignHero = forwardRef<
             </span>
           </h1>
 
-          {/* 3. Supporting Subtitle — Staggered Word Typing Stream */}
+          {/* 3. Supporting Subtitle: Staggered Word Typing Stream */}
           <p className="mt-[46px] max-w-[340px] text-center text-[15.5px] font-normal leading-[1.52] tracking-[-0.015em] text-[#525252] dark:text-[#B4B4BC]">
             <span className="inline">
               {subtitleWordsLine1.map((word, idx) => (
@@ -1552,7 +1591,7 @@ export const UnlimitedDesignHero = forwardRef<
 
           {/* 4. Bottom Action Bar: Dual-Layer Skeuomorphic CTA + Staggered Leader Avatars */}
           <div className="mt-[52px] flex flex-wrap items-center justify-center gap-[24px]">
-            {/* Outer Recessed Pill Bezel (210x64px) — Frame-In Entrance */}
+            {/* Outer Recessed Pill Bezel (210x64px), Frame-In Entrance */}
             <div
               style={
                 shouldReduceMotion
@@ -1603,7 +1642,7 @@ export const UnlimitedDesignHero = forwardRef<
               <div
                 className="flex items-center -space-x-[5px]"
                 role="group"
-                aria-label="Startup leaders who trust our design studio"
+                aria-label="Renv repository collaborators"
               >
                 {avatars.map((avatar, i) => (
                   <AnimatedLeaderAvatar

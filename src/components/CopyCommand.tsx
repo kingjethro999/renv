@@ -4,8 +4,8 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Command block with clipboard copy. Square corners, hairline border —
- * the copy action is the interaction; text renders without JS.
+ * Command block with clipboard copy. Square corners, hairline border;
+ * the copy action is the interaction and text renders without JS.
  */
 export function CopyCommand({
   command,

@@ -5,8 +5,7 @@ import { useEffect, useRef } from "react";
 /**
  * Char-staggered heading reveal in the hero's typing language.
  * Words stay intact (no mid-word line breaks); characters cascade once
- * when the heading first enters. Visible by default — the animation
- * only dresses entry, so no-JS and captures always show the text.
+ * when the heading first enters. Visible by default, so no-JS and captures always show the text.
  * Reduced motion renders plain text.
  */
 export function SplitHeading({ text }: { text: string }) {

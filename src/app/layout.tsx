@@ -21,11 +21,11 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Renv — private, Git-style environment variables",
+    default: "Renv: private, Git-style environment variables",
     template: "%s · Renv",
   },
   description:
-    "Renv is a zero-knowledge home for environment variables and configuration files. Git-style branches, environments, commits, and pull requests — encrypted on your device, so the server never sees plaintext.",
+    "Renv is a zero-knowledge home for environment variables and configuration files. Git-style branches, environments, commits, and pull requests encrypted on your device so the server stores ciphertext only.",
   keywords: [
     "environment variables",
     "secrets management",
@@ -38,14 +38,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Renv",
-    title: "Renv — private, Git-style environment variables",
+    title: "Renv: private, Git-style environment variables",
     description:
       "Stop pasting production secrets into chat. Renv versions and encrypts environment variables like code.",
     url: siteUrl,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Renv — private, Git-style environment variables",
+    title: "Renv: private, Git-style environment variables",
     description:
       "Stop pasting production secrets into chat. Renv versions and encrypts environment variables like code.",
   },

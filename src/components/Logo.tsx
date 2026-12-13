@@ -1,6 +1,6 @@
 /**
- * Renv mark: a branch node drawn as geometry — main line, two nodes, one
- * diverging branch. Black field, white strokes (OpenRouter register).
+ * Renv mark: a branch node drawn as geometry with a main line, two nodes, and one
+ * diverging branch. Black field, white strokes.
  */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (

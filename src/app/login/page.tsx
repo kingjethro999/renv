@@ -195,76 +195,71 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="mx-auto my-auto w-full max-w-sm py-8">
-          <div className="bezel-frame rounded-2xl border border-line-strong/60 p-1.5">
-            <div className="rounded-xl border border-line bg-surface p-6 sm:p-7">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-pine">
-                <Lock size={12} />
-                End-to-end encrypted workspace
-              </div>
+        <div className="mx-auto my-auto w-full max-w-[380px] py-8">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-pine">
+            <Lock size={12} />
+            End-to-end encrypted workspace
+          </div>
 
-              <h1 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-ink">
-                {mode === "signup"
-                  ? "Create your account"
-                  : mode === "link"
-                    ? "Email sign-in link"
-                    : "Sign in to Renv"}
-              </h1>
-              <p className="mt-1.5 text-sm text-ink-2">
-                {mode === "link"
-                  ? "We will email a one-time sign-in link with no password needed."
-                  : "Your vault passphrase is set separately on your device so Renv servers never see keys or values."}
-              </p>
+          <h1 className="mt-2 text-xl font-semibold tracking-[-0.02em] text-ink">
+            {mode === "signup"
+              ? "Create your account"
+              : mode === "link"
+                ? "Email sign-in link"
+                : "Sign in to Renv"}
+          </h1>
+          <p className="mt-1.5 text-sm text-ink-2">
+            {mode === "link"
+              ? "We will email a one-time sign-in link with no password needed."
+              : "Your vault passphrase is set separately on your device so Renv servers never see keys or values."}
+          </p>
 
-              {!firebaseConfigured && (
-                <p
-                  role="alert"
-                  className="mt-4 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-sm text-ink-2"
+          {!firebaseConfigured && (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-sm text-ink-2"
+            >
+              Firebase is not configured in this deployment (NEXT_PUBLIC_FIREBASE_*). Sign-in is
+              disabled until those environment variables are set.
+            </p>
+          )}
+
+          {error && (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
+            >
+              {error}
+            </p>
+          )}
+
+          {mode !== "link" && (
+            <div
+              className="mt-6 grid grid-cols-2 rounded-lg border border-line bg-surface p-0.5"
+              role="tablist"
+              aria-label="Sign in or create account"
+            >
+              {(["signin", "signup"] as const).map((m) => (
+                <button
+                  key={m}
+                  role="tab"
+                  aria-selected={mode === m}
+                  onClick={() => {
+                    setMode(m);
+                    setError(null);
+                  }}
+                  className={`press rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    mode === m ? "bg-ink text-white" : "text-ink-2 hover:text-ink"
+                  }`}
                 >
-                  Firebase is not configured in this deployment
-                  (NEXT_PUBLIC_FIREBASE_*). Sign-in is disabled until those
-                  environment variables are set.
-                </p>
-              )}
+                  {m === "signin" ? "Sign in" : "Create account"}
+                </button>
+              ))}
+            </div>
+          )}
 
-              {error && (
-                <p
-                  role="alert"
-                  className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
-                >
-                  {error}
-                </p>
-              )}
-
-              {mode !== "link" && (
-                <div
-                  className="mt-6 grid grid-cols-2 rounded-lg border border-line bg-canvas p-0.5"
-                  role="tablist"
-                  aria-label="Sign in or create account"
-                >
-                  {(["signin", "signup"] as const).map((m) => (
-                    <button
-                      key={m}
-                      role="tab"
-                      aria-selected={mode === m}
-                      onClick={() => {
-                        setMode(m);
-                        setError(null);
-                      }}
-                      className={`press rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                        mode === m
-                          ? "bg-ink text-white"
-                          : "text-ink-2 hover:text-ink"
-                      }`}
-                    >
-                      {m === "signin" ? "Sign in" : "Create account"}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {linkSent ? (
-                <div className="mt-6 rounded-lg border border-line bg-canvas px-4 py-4 text-center">
+          {linkSent ? (
+            <div className="mt-6 rounded-lg border border-line bg-surface px-4 py-4 text-center">
                   <MailCheck size={20} className="mx-auto text-pine" />
                   <p className="mt-2 text-sm font-medium text-ink">
                     Check your inbox
@@ -416,8 +411,6 @@ export default function LoginPage() {
                   </button>
                 </>
               )}
-            </div>
-          </div>
         </div>
 
         <p className="text-center text-xs leading-relaxed text-ink-3">

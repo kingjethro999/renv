@@ -54,3 +54,9 @@ next-env.d.ts
 
 # python tooling
 __pycache__/
+
+# Go CLI build artifacts
+cli/bin/
+cli/dist/
+cli/renv
+cli/renv.exe

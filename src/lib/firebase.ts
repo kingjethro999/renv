@@ -63,6 +63,12 @@ export function friendlyAuthError(err: unknown): string {
     case "auth/popup-closed-by-user":
     case "auth/cancelled-popup-request":
       return "Sign-in popup was closed. Try again.";
+    case "auth/popup-blocked":
+      return "Sign-in popup was blocked by your browser. Allow popups for this site and try again.";
+    case "auth/unauthorized-domain":
+      return "This domain is not authorized in Firebase Authentication settings.";
+    case "auth/internal-error":
+      return "Authentication provider failed to load. Refresh the page and try again.";
     case "auth/account-exists-with-different-credential":
       return "That email is already registered with a different sign-in method. Sign in with email and password instead.";
     case "auth/too-many-requests":
@@ -76,6 +82,9 @@ export function friendlyAuthError(err: unknown): string {
     case "auth/invalid-action-code":
       return "That sign-in link is invalid or already used. Request a new one.";
     default:
+      if (!code && err instanceof Error && err.message) {
+        return err.message;
+      }
       return "Sign-in failed. Try again.";
   }
 }

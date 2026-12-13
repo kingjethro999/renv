@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   Activity,
+  Eye,
+  EyeOff,
   FileCode2,
   GitBranch,
   GitCommitHorizontal,
@@ -82,6 +84,7 @@ export default function RepoPage() {
   const [repoDek, setRepoDek] = useState<CryptoKey | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
   const [passphrase, setPassphrase] = useState("");
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -274,15 +277,41 @@ export default function RepoPage() {
 
   const onUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!me?.vault.wrappedVaultKey) return;
     setError(null);
     setBusy(true);
     try {
-      const vaultDek = await unlockVault(passphrase, me.vault.wrappedVaultKey);
+      let wrapped = me?.vault.wrappedVaultKey ?? null;
+      if (!wrapped) {
+        const meRes = await fetch("/api/auth/me");
+        if (meRes.status === 401) {
+          router.replace("/login");
+          return;
+        }
+        if (meRes.ok) {
+          const meData = (await meRes.json()) as Me;
+          setMe(meData);
+          wrapped = meData.vault.wrappedVaultKey;
+        }
+      }
+      if (!wrapped) {
+        setError("Vault key metadata could not be loaded. Refresh the page and try again.");
+        return;
+      }
+
+      let vaultDek: CryptoKey;
+      try {
+        vaultDek = await unlockVault(passphrase, wrapped);
+      } catch {
+        setError("Incorrect passphrase. Vault stays locked.");
+        return;
+      }
+
+      setPassphrase("");
+      setShowPassphrase(false);
       setVaultDek(vaultDek);
       await loadRepo(vaultDek);
-    } catch {
-      setError("Incorrect passphrase or repository key. Vault stays locked.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not unwrap repository key.");
     } finally {
       setBusy(false);
     }
@@ -332,15 +361,25 @@ export default function RepoPage() {
                 <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
                   Vault passphrase
                 </label>
-                <input
-                  id="vault-pass"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={passphrase}
-                  onChange={(e) => setPassphrase(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none"
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    id="vault-pass"
+                    type={showPassphrase ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={passphrase}
+                    onChange={(e) => setPassphrase(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-line bg-surface pr-10 pl-3 text-sm text-ink focus:border-ink focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassphrase((v) => !v)}
+                    aria-label={showPassphrase ? "Hide passphrase" : "Show passphrase"}
+                    className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center text-ink-3 transition-colors hover:text-ink"
+                  >
+                    {showPassphrase ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
               <button
                 type="submit"

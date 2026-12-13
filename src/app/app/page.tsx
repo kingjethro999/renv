@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Building2,
+  Eye,
+  EyeOff,
   FolderGit2,
   KeyRound,
   Loader2,
@@ -74,6 +76,7 @@ export default function AppHomePage() {
   const [me, setMe] = useState<Me | null>(null);
   const [passphrase, setPassphrase] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [repos, setRepos] = useState<Repo[]>([]);
@@ -191,6 +194,17 @@ export default function AppHomePage() {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         throw new Error(data?.error ?? "Could not save your vault.");
       }
+      setMe((prev) =>
+        prev
+          ? {
+              ...prev,
+              vault: { setup: true, salt, wrappedVaultKey },
+            }
+          : prev
+      );
+      setPassphrase("");
+      setConfirm("");
+      setShowPassphrase(false);
       await finishUnlock(dek);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not set up your vault.");
@@ -202,13 +216,39 @@ export default function AppHomePage() {
   const onUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!me?.vault.wrappedVaultKey) return;
     setBusy(true);
     try {
-      const dek = await unlockVault(passphrase, me.vault.wrappedVaultKey);
+      let wrapped = me?.vault.wrappedVaultKey ?? null;
+      if (!wrapped) {
+        const res = await fetch("/api/auth/me");
+        if (res.status === 401) {
+          router.replace("/login");
+          return;
+        }
+        if (res.ok) {
+          const data = (await res.json()) as Me;
+          setMe(data);
+          wrapped = data.vault.wrappedVaultKey;
+        }
+      }
+      if (!wrapped) {
+        setError("Vault key metadata could not be loaded. Refresh the page and try again.");
+        return;
+      }
+
+      let dek: CryptoKey;
+      try {
+        dek = await unlockVault(passphrase, wrapped);
+      } catch {
+        setError("Incorrect passphrase. Your vault stays locked.");
+        return;
+      }
+
+      setPassphrase("");
+      setShowPassphrase(false);
       await finishUnlock(dek);
-    } catch {
-      setError("Incorrect passphrase. Your vault stays locked.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load your workspace.");
     } finally {
       setBusy(false);
     }
@@ -314,16 +354,26 @@ export default function AppHomePage() {
                 <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
                   Vault passphrase
                 </label>
-                <input
-                  id="vault-pass"
-                  type="password"
-                  required
-                  autoComplete={isSetup ? "new-password" : "current-password"}
-                  value={passphrase}
-                  onChange={(e) => setPassphrase(e.target.value)}
-                  placeholder="At least 10 characters"
-                  className={inputClass}
-                />
+                <div className="relative mt-1.5">
+                  <input
+                    id="vault-pass"
+                    type={showPassphrase ? "text" : "password"}
+                    required
+                    autoComplete={isSetup ? "new-password" : "current-password"}
+                    value={passphrase}
+                    onChange={(e) => setPassphrase(e.target.value)}
+                    placeholder="At least 10 characters"
+                    className={`${inputClass} mt-0 pr-10`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassphrase((v) => !v)}
+                    aria-label={showPassphrase ? "Hide passphrase" : "Show passphrase"}
+                    className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center text-ink-3 transition-colors hover:text-ink"
+                  >
+                    {showPassphrase ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
                 {isSetup && (
                   <div className="mt-2">
                     <div className="grid grid-cols-4 gap-1">

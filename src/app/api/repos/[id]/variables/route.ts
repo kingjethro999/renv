@@ -8,8 +8,12 @@ import {
 } from "@/lib/server/http";
 import {
   addAudit,
+  createCommit,
   deleteVariable,
+  evaluatePolicyDeny,
   getAccessibleRepo,
+  getBranch,
+  getVariable,
   listVariables,
   upsertVariable,
 } from "@/lib/server/db";
@@ -18,6 +22,7 @@ import { rateLimit } from "@/lib/server/rate-limit";
 const ENVIRONMENTS = new Set(["development", "staging", "production"]);
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_.]*$/;
 const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/;
+const FILE_PATH_RE = /^[A-Za-z0-9._/-]{1,120}$/;
 
 function requireDecryptable(repoId: string, userId: string) {
   const acc = getAccessibleRepo(repoId, userId);
@@ -50,8 +55,14 @@ export async function GET(
   try {
     const user = await requireUser();
     const { id } = await params;
-    requireDecryptable(id, user.id);
+    const acc = requireDecryptable(id, user.id);
     const { branch, environment } = target(req, new URL(req.url));
+    if (
+      acc.access !== "owner" &&
+      evaluatePolicyDeny(id, user.email, "variables:list", `${environment}/*`)
+    ) {
+      throw new HttpError("Denied by repository policy.", 403);
+    }
     return json({ variables: listVariables(id, branch, environment) });
   } catch (err) {
     return handle("variables.list", err);
@@ -73,20 +84,32 @@ export async function POST(
       );
     }
     const { id } = await params;
-    requireDecryptable(id, user.id);
+    const acc = requireDecryptable(id, user.id);
     const body = await readJson(req);
     const branch = typeof body.branch === "string" ? body.branch : "main";
     const environment =
       typeof body.environment === "string"
         ? body.environment
         : "development";
+    const filePath =
+      typeof body.filePath === "string" && body.filePath.trim().length > 0
+        ? body.filePath.trim()
+        : ".env";
+    const message =
+      typeof body.message === "string" && body.message.trim().length > 0
+        ? body.message.trim().slice(0, 140)
+        : null;
     const name = body.name;
     const ciphertext = body.ciphertext;
+
     if (!BRANCH_RE.test(branch) || branch.includes("..")) {
       throw new HttpError("Invalid branch.", 400);
     }
     if (!ENVIRONMENTS.has(environment)) {
       throw new HttpError("Invalid environment.", 400);
+    }
+    if (!FILE_PATH_RE.test(filePath) || filePath.includes("..")) {
+      throw new HttpError("Invalid file path.", 400);
     }
     if (typeof name !== "string" || !NAME_RE.test(name) || name.length > 128) {
       throw new HttpError("Invalid variable name.", 400);
@@ -98,14 +121,65 @@ export async function POST(
     ) {
       throw new HttpError("Invalid encrypted value.", 400);
     }
+
+    const branchRow = getBranch(id, branch);
+    if (branchRow?.protected === 1) {
+      throw new HttpError(
+        `Branch "${branch}" is protected. Open a pull request to update variables.`,
+        409
+      );
+    }
+    if (
+      acc.access !== "owner" &&
+      evaluatePolicyDeny(
+        id,
+        user.email,
+        "variables:create",
+        `${environment}/${name}`
+      )
+    ) {
+      addAudit({
+        userId: user.id,
+        repoId: id,
+        action: "policy.deny",
+        targetName: name,
+        branch,
+        environment,
+      });
+      throw new HttpError("Denied by repository IAM policy.", 403);
+    }
+
+    const prev = getVariable(id, branch, environment, name);
     const row = upsertVariable({
       repoId: id,
       branch,
       environment,
+      filePath,
       name,
       ciphertext,
       userId: user.id,
     });
+
+    createCommit({
+      repoId: id,
+      branch,
+      environment,
+      authorId: user.id,
+      authorEmail: user.email,
+      message:
+        message ??
+        (prev ? `Update ${name} in ${filePath}` : `Add ${name} to ${filePath}`),
+      changes: [
+        {
+          action: prev ? "update" : "add",
+          name,
+          filePath,
+          ciphertext,
+          previousCiphertext: prev?.ciphertext ?? null,
+        },
+      ],
+    });
+
     addAudit({
       userId: user.id,
       repoId: id,
@@ -128,7 +202,7 @@ export async function DELETE(
     assertSameOrigin(req);
     const user = await requireUser();
     const { id } = await params;
-    requireDecryptable(id, user.id);
+    const acc = requireDecryptable(id, user.id);
     const body = await readJson(req);
     const branch = typeof body.branch === "string" ? body.branch : "main";
     const environment =
@@ -139,8 +213,56 @@ export async function DELETE(
     if (typeof name !== "string" || !NAME_RE.test(name)) {
       throw new HttpError("Invalid variable name.", 400);
     }
+
+    const branchRow = getBranch(id, branch);
+    if (branchRow?.protected === 1) {
+      throw new HttpError(
+        `Branch "${branch}" is protected. Open a pull request to delete variables.`,
+        409
+      );
+    }
+    if (
+      acc.access !== "owner" &&
+      evaluatePolicyDeny(
+        id,
+        user.email,
+        "variables:delete",
+        `${environment}/${name}`
+      )
+    ) {
+      addAudit({
+        userId: user.id,
+        repoId: id,
+        action: "policy.deny",
+        targetName: name,
+        branch,
+        environment,
+      });
+      throw new HttpError("Denied by repository IAM policy.", 403);
+    }
+
+    const prev = getVariable(id, branch, environment, name);
     const removed = deleteVariable({ repoId: id, branch, environment, name });
     if (!removed) throw new HttpError("Variable not found.", 404);
+
+    createCommit({
+      repoId: id,
+      branch,
+      environment,
+      authorId: user.id,
+      authorEmail: user.email,
+      message: `Remove ${name} from ${prev?.file_path ?? ".env"}`,
+      changes: [
+        {
+          action: "delete",
+          name,
+          filePath: prev?.file_path ?? ".env",
+          ciphertext: null,
+          previousCiphertext: prev?.ciphertext ?? null,
+        },
+      ],
+    });
+
     addAudit({
       userId: user.id,
       repoId: id,

@@ -2,14 +2,14 @@ import "server-only";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { newId, nowIso } from "./crypto";
+import { newId, nowIso, sha256Hex } from "./crypto";
 
 /**
- * SQLite store (built-in node:sqlite — zero dependencies).
+ * SQLite store (built-in node:sqlite, zero dependencies).
  * Holds NO plaintext secrets: users carry only a vault salt + wrapped key;
  * variables carry only client-side ciphertext. Idempotent schema applied
- * on first use (zelthia pattern). Postgres via DATABASE_URL replaces this
- * in the hosted deployment; the query surface stays the same.
+ * on first use. Postgres via DATABASE_URL replaces this in the hosted
+ * deployment; the query surface stays the same.
  */
 
 export interface UserRow {
@@ -66,10 +66,86 @@ export interface VariableRow {
   repo_id: string;
   branch: string;
   environment: string;
+  file_path: string;
   name: string;
   ciphertext: string;
   updated_by: string | null;
   updated_at: string;
+}
+
+export interface BranchRow {
+  id: string;
+  repo_id: string;
+  name: string;
+  protected: number;
+  base_branch: string | null;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface CommitChange {
+  action: "add" | "update" | "delete" | "rollback";
+  name: string;
+  filePath: string;
+  ciphertext?: string | null;
+  previousCiphertext?: string | null;
+}
+
+export interface CommitRow {
+  id: string;
+  repo_id: string;
+  short_sha: string;
+  branch: string;
+  environment: string;
+  author_id: string;
+  author_email: string | null;
+  message: string;
+  changes_json: string;
+  created_at: string;
+}
+
+export type PullRequestStatus = "open" | "approved" | "merged" | "closed";
+
+export interface PullRequestRow {
+  id: string;
+  repo_id: string;
+  number: number;
+  title: string;
+  description: string;
+  source_branch: string;
+  target_branch: string;
+  environment: string;
+  status: PullRequestStatus;
+  author_id: string;
+  author_email: string | null;
+  reviewer_email: string | null;
+  changes_json: string;
+  created_at: string;
+  merged_at: string | null;
+}
+
+export interface PolicyRow {
+  id: string;
+  repo_id: string;
+  subject_email: string;
+  action: string;
+  resource: string;
+  effect: "allow" | "deny";
+  created_by: string;
+  created_at: string;
+}
+
+export interface AuditView {
+  id: string;
+  user_id: string;
+  actor_email: string | null;
+  repo_id: string | null;
+  repo_slug: string | null;
+  action: string;
+  target_name: string | null;
+  branch: string | null;
+  environment: string | null;
+  created_at: string;
 }
 
 const SCHEMA = `
@@ -103,6 +179,7 @@ create table if not exists variables (
   repo_id text not null references repositories(id) on delete cascade,
   branch text not null default 'main',
   environment text not null default 'development',
+  file_path text not null default '.env',
   name text not null,
   ciphertext text not null,
   updated_by text,
@@ -143,6 +220,57 @@ create table if not exists audit_log (
   environment text,
   created_at text not null
 );
+create table if not exists repo_branches (
+  id text primary key,
+  repo_id text not null references repositories(id) on delete cascade,
+  name text not null,
+  protected integer not null default 0,
+  base_branch text,
+  created_by text,
+  created_at text not null,
+  unique(repo_id, name)
+);
+create table if not exists repo_commits (
+  id text primary key,
+  repo_id text not null references repositories(id) on delete cascade,
+  short_sha text not null,
+  branch text not null,
+  environment text not null,
+  author_id text not null,
+  author_email text,
+  message text not null,
+  changes_json text not null,
+  created_at text not null
+);
+create index if not exists idx_commits_repo on repo_commits(repo_id, created_at desc);
+create table if not exists repo_pull_requests (
+  id text primary key,
+  repo_id text not null references repositories(id) on delete cascade,
+  number integer not null,
+  title text not null,
+  description text not null default '',
+  source_branch text not null,
+  target_branch text not null,
+  environment text not null,
+  status text not null default 'open',
+  author_id text not null,
+  author_email text,
+  reviewer_email text,
+  changes_json text not null,
+  created_at text not null,
+  merged_at text,
+  unique(repo_id, number)
+);
+create table if not exists repo_policies (
+  id text primary key,
+  repo_id text not null references repositories(id) on delete cascade,
+  subject_email text not null,
+  action text not null,
+  resource text not null,
+  effect text not null,
+  created_by text not null,
+  created_at text not null
+);
 `;
 
 type Db = DatabaseSync;
@@ -161,6 +289,7 @@ export function getDb(): Db {
   ensureColumn(db, "users", "identity_public_key", "TEXT");
   ensureColumn(db, "users", "identity_wrapped_private", "TEXT");
   ensureColumn(db, "repositories", "org_id", "TEXT");
+  ensureColumn(db, "variables", "file_path", "TEXT NOT NULL DEFAULT '.env'");
   cached = db;
   return db;
 }
@@ -281,9 +410,13 @@ export function createRepo(input: {
     slug = `${baseSlug}-${n}`;
   }
   const id = newId();
+  const now = nowIso();
   db.prepare(
     "insert into repositories (id, owner_id, name, slug, wrapped_key, org_id, created_at) values (?, ?, ?, ?, ?, ?, ?)"
-  ).run(id, input.ownerId, input.name, slug, input.wrappedKey, input.orgId ?? null, nowIso());
+  ).run(id, input.ownerId, input.name, slug, input.wrappedKey, input.orgId ?? null, now);
+  db.prepare(
+    "insert or ignore into repo_branches (id, repo_id, name, protected, base_branch, created_by, created_at) values (?, ?, 'main', 0, null, ?, ?)"
+  ).run(newId(), id, input.ownerId, now);
   return db
     .prepare("select * from repositories where id = ?")
     .get(id) as unknown as RepoRow;
@@ -325,26 +458,43 @@ export function listVariables(
     .all(repoId, branch, environment) as unknown as VariableRow[];
 }
 
+export function getVariable(
+  repoId: string,
+  branch: string,
+  environment: string,
+  name: string
+): VariableRow | null {
+  const row = getDb()
+    .prepare(
+      "select * from variables where repo_id = ? and branch = ? and environment = ? and name = ?"
+    )
+    .get(repoId, branch, environment, name) as unknown as VariableRow | undefined;
+  return row ?? null;
+}
+
 export function upsertVariable(input: {
   repoId: string;
   branch: string;
   environment: string;
+  filePath?: string;
   name: string;
   ciphertext: string;
   userId: string;
 }): VariableRow {
   const db = getDb();
   const now = nowIso();
+  const filePath = input.filePath && input.filePath.trim() ? input.filePath.trim() : ".env";
   db.prepare(
-    `insert into variables (id, repo_id, branch, environment, name, ciphertext, updated_by, updated_at)
-     values (?, ?, ?, ?, ?, ?, ?, ?)
+    `insert into variables (id, repo_id, branch, environment, file_path, name, ciphertext, updated_by, updated_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?)
      on conflict(repo_id, branch, environment, name)
-     do update set ciphertext = excluded.ciphertext, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
+     do update set file_path = excluded.file_path, ciphertext = excluded.ciphertext, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
   ).run(
     newId(),
     input.repoId,
     input.branch,
     input.environment,
+    filePath,
     input.name,
     input.ciphertext,
     input.userId,
@@ -371,6 +521,360 @@ export function deleteVariable(input: {
   return res.changes > 0;
 }
 
+/* ------------------------------ branches ----------------------------- */
+
+export interface BranchView extends BranchRow {
+  counts: {
+    development: number;
+    staging: number;
+    production: number;
+  };
+}
+
+export function ensureMainBranch(repoId: string): void {
+  const db = getDb();
+  const exists = db
+    .prepare("select id from repo_branches where repo_id = ? and name = 'main'")
+    .get(repoId);
+  if (!exists) {
+    db.prepare(
+      "insert or ignore into repo_branches (id, repo_id, name, protected, base_branch, created_by, created_at) values (?, ?, 'main', 0, null, null, ?)"
+    ).run(newId(), repoId, nowIso());
+  }
+}
+
+export function getBranch(repoId: string, name: string): BranchRow | null {
+  ensureMainBranch(repoId);
+  const row = getDb()
+    .prepare("select * from repo_branches where repo_id = ? and name = ?")
+    .get(repoId, name) as unknown as BranchRow | undefined;
+  return row ?? null;
+}
+
+export function listBranches(repoId: string): BranchView[] {
+  const db = getDb();
+  ensureMainBranch(repoId);
+  const branches = db
+    .prepare(
+      "select * from repo_branches where repo_id = ? order by (case when name = 'main' then 0 else 1 end), created_at asc"
+    )
+    .all(repoId) as unknown as BranchRow[];
+
+  const countRows = db
+    .prepare(
+      "select branch, environment, count(*) as cnt from variables where repo_id = ? group by branch, environment"
+    )
+    .all(repoId) as unknown as Array<{
+    branch: string;
+    environment: string;
+    cnt: number;
+  }>;
+
+  const map = new Map<string, { development: number; staging: number; production: number }>();
+  for (const row of countRows) {
+    const entry = map.get(row.branch) ?? {
+      development: 0,
+      staging: 0,
+      production: 0,
+    };
+    if (row.environment === "development") entry.development = Number(row.cnt);
+    if (row.environment === "staging") entry.staging = Number(row.cnt);
+    if (row.environment === "production") entry.production = Number(row.cnt);
+    map.set(row.branch, entry);
+  }
+
+  // Also include any branch names present in variables table even if not explicitly created.
+  const seen = new Set(branches.map((b) => b.name));
+  for (const [bName] of map) {
+    if (!seen.has(bName)) {
+      const id = newId();
+      const now = nowIso();
+      db.prepare(
+        "insert or ignore into repo_branches (id, repo_id, name, protected, base_branch, created_by, created_at) values (?, ?, ?, 0, 'main', null, ?)"
+      ).run(id, repoId, bName, now);
+      branches.push({
+        id,
+        repo_id: repoId,
+        name: bName,
+        protected: 0,
+        base_branch: "main",
+        created_by: null,
+        created_at: now,
+      });
+    }
+  }
+
+  return branches.map((b) => ({
+    ...b,
+    counts: map.get(b.name) ?? { development: 0, staging: 0, production: 0 },
+  }));
+}
+
+export function createBranch(input: {
+  repoId: string;
+  name: string;
+  baseBranch?: string | null;
+  protectedFlag?: boolean;
+  createdBy: string;
+}): BranchRow {
+  const db = getDb();
+  ensureMainBranch(input.repoId);
+  const id = newId();
+  const now = nowIso();
+  db.prepare(
+    "insert into repo_branches (id, repo_id, name, protected, base_branch, created_by, created_at) values (?, ?, ?, ?, ?, ?, ?)"
+  ).run(
+    id,
+    input.repoId,
+    input.name,
+    input.protectedFlag ? 1 : 0,
+    input.baseBranch ?? "main",
+    input.createdBy,
+    now
+  );
+  return db
+    .prepare("select * from repo_branches where id = ?")
+    .get(id) as unknown as BranchRow;
+}
+
+export function setBranchProtection(
+  repoId: string,
+  name: string,
+  protectedFlag: boolean
+): boolean {
+  ensureMainBranch(repoId);
+  const res = getDb()
+    .prepare("update repo_branches set protected = ? where repo_id = ? and name = ?")
+    .run(protectedFlag ? 1 : 0, repoId, name);
+  return res.changes > 0;
+}
+
+export function deleteBranch(repoId: string, name: string): boolean {
+  if (name === "main") return false;
+  const res = getDb()
+    .prepare("delete from repo_branches where repo_id = ? and name = ?")
+    .run(repoId, name);
+  return res.changes > 0;
+}
+
+/* ------------------------------ commits ------------------------------ */
+
+export function createCommit(input: {
+  repoId: string;
+  branch: string;
+  environment: string;
+  authorId: string;
+  authorEmail: string | null;
+  message: string;
+  changes: CommitChange[];
+}): CommitRow {
+  const db = getDb();
+  const id = newId();
+  const now = nowIso();
+  const shortSha = sha256Hex(`${id}:${now}:${input.message}`).slice(0, 7);
+  db.prepare(
+    `insert into repo_commits (id, repo_id, short_sha, branch, environment, author_id, author_email, message, changes_json, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    id,
+    input.repoId,
+    shortSha,
+    input.branch,
+    input.environment,
+    input.authorId,
+    input.authorEmail,
+    input.message,
+    JSON.stringify(input.changes),
+    now
+  );
+  return db
+    .prepare("select * from repo_commits where id = ?")
+    .get(id) as unknown as CommitRow;
+}
+
+export function listCommits(
+  repoId: string,
+  branch?: string | null,
+  limit = 50
+): CommitRow[] {
+  const db = getDb();
+  if (branch) {
+    return db
+      .prepare(
+        "select * from repo_commits where repo_id = ? and branch = ? order by created_at desc limit ?"
+      )
+      .all(repoId, branch, limit) as unknown as CommitRow[];
+  }
+  return db
+    .prepare(
+      "select * from repo_commits where repo_id = ? order by created_at desc limit ?"
+    )
+    .all(repoId, limit) as unknown as CommitRow[];
+}
+
+export function getCommit(repoId: string, commitId: string): CommitRow | null {
+  const row = getDb()
+    .prepare("select * from repo_commits where repo_id = ? and id = ?")
+    .get(repoId, commitId) as unknown as CommitRow | undefined;
+  return row ?? null;
+}
+
+/* --------------------------- pull requests --------------------------- */
+
+export function listPullRequests(repoId: string): PullRequestRow[] {
+  return getDb()
+    .prepare(
+      "select * from repo_pull_requests where repo_id = ? order by number desc"
+    )
+    .all(repoId) as unknown as PullRequestRow[];
+}
+
+export function getPullRequest(
+  repoId: string,
+  prId: string
+): PullRequestRow | null {
+  const row = getDb()
+    .prepare("select * from repo_pull_requests where repo_id = ? and id = ?")
+    .get(repoId, prId) as unknown as PullRequestRow | undefined;
+  return row ?? null;
+}
+
+export function createPullRequest(input: {
+  repoId: string;
+  title: string;
+  description: string;
+  sourceBranch: string;
+  targetBranch: string;
+  environment: string;
+  authorId: string;
+  authorEmail: string | null;
+  changes: CommitChange[];
+}): PullRequestRow {
+  const db = getDb();
+  const maxRow = db
+    .prepare(
+      "select coalesce(max(number), 0) as max_num from repo_pull_requests where repo_id = ?"
+    )
+    .get(input.repoId) as unknown as { max_num: number };
+  const number = Number(maxRow?.max_num ?? 0) + 1;
+  const id = newId();
+  const now = nowIso();
+  db.prepare(
+    `insert into repo_pull_requests
+     (id, repo_id, number, title, description, source_branch, target_branch, environment, status, author_id, author_email, changes_json, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?)`
+  ).run(
+    id,
+    input.repoId,
+    number,
+    input.title,
+    input.description,
+    input.sourceBranch,
+    input.targetBranch,
+    input.environment,
+    input.authorId,
+    input.authorEmail,
+    JSON.stringify(input.changes),
+    now
+  );
+  return db
+    .prepare("select * from repo_pull_requests where id = ?")
+    .get(id) as unknown as PullRequestRow;
+}
+
+export function updatePullRequestStatus(
+  repoId: string,
+  prId: string,
+  status: PullRequestStatus,
+  reviewerEmail?: string | null
+): PullRequestRow | null {
+  const db = getDb();
+  const mergedAt = status === "merged" ? nowIso() : null;
+  db.prepare(
+    `update repo_pull_requests
+     set status = ?,
+         reviewer_email = coalesce(?, reviewer_email),
+         merged_at = coalesce(?, merged_at)
+     where repo_id = ? and id = ?`
+  ).run(status, reviewerEmail ?? null, mergedAt, repoId, prId);
+  return getPullRequest(repoId, prId);
+}
+
+/* ----------------------------- IAM policies -------------------------- */
+
+export function listPolicies(repoId: string): PolicyRow[] {
+  return getDb()
+    .prepare(
+      "select * from repo_policies where repo_id = ? order by created_at desc"
+    )
+    .all(repoId) as unknown as PolicyRow[];
+}
+
+export function createPolicy(input: {
+  repoId: string;
+  subjectEmail: string;
+  action: string;
+  resource: string;
+  effect: "allow" | "deny";
+  createdBy: string;
+}): PolicyRow {
+  const db = getDb();
+  const id = newId();
+  db.prepare(
+    `insert into repo_policies (id, repo_id, subject_email, action, resource, effect, created_by, created_at)
+     values (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    id,
+    input.repoId,
+    input.subjectEmail.toLowerCase(),
+    input.action,
+    input.resource,
+    input.effect,
+    input.createdBy,
+    nowIso()
+  );
+  return db
+    .prepare("select * from repo_policies where id = ?")
+    .get(id) as unknown as PolicyRow;
+}
+
+export function deletePolicy(repoId: string, policyId: string): boolean {
+  const res = getDb()
+    .prepare("delete from repo_policies where repo_id = ? and id = ?")
+    .run(repoId, policyId);
+  return res.changes > 0;
+}
+
+function globMatch(pattern: string, value: string): boolean {
+  if (pattern === "*") return true;
+  if (pattern.endsWith("/*")) {
+    const prefix = pattern.slice(0, -1);
+    return value.startsWith(prefix) || value === pattern.slice(0, -2);
+  }
+  return pattern === value;
+}
+
+export function evaluatePolicyDeny(
+  repoId: string,
+  userEmail: string | null,
+  action: string,
+  resource: string
+): boolean {
+  const policies = listPolicies(repoId);
+  const email = (userEmail ?? "").toLowerCase();
+  for (const p of policies) {
+    if (p.effect !== "deny") continue;
+    const subjectMatches =
+      p.subject_email === "*" || (email.length > 0 && p.subject_email === email);
+    const actionMatches = p.action === "*" || p.action === action;
+    const resourceMatches = globMatch(p.resource, resource);
+    if (subjectMatches && actionMatches && resourceMatches) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /* ------------------------------- audit ------------------------------- */
 
 export function addAudit(input: {
@@ -395,6 +899,39 @@ export function addAudit(input: {
       input.environment ?? null,
       nowIso()
     );
+}
+
+export function listRepoAudit(repoId: string, limit = 80): AuditView[] {
+  return getDb()
+    .prepare(
+      `select a.*, u.email as actor_email, r.slug as repo_slug
+       from audit_log a
+       left join users u on u.id = a.user_id
+       left join repositories r on r.id = a.repo_id
+       where a.repo_id = ?
+       order by a.created_at desc
+       limit ?`
+    )
+    .all(repoId, limit) as unknown as AuditView[];
+}
+
+export function listUserAudit(userId: string, limit = 120): AuditView[] {
+  return getDb()
+    .prepare(
+      `select a.*, u.email as actor_email, r.slug as repo_slug
+       from audit_log a
+       left join users u on u.id = a.user_id
+       left join repositories r on r.id = a.repo_id
+       where a.user_id = ?
+          or a.repo_id in (
+            select id from repositories where owner_id = ?
+            union
+            select repo_id from repo_shares where grantee_user_id = ?
+          )
+       order by a.created_at desc
+       limit ?`
+    )
+    .all(userId, userId, userId, limit) as unknown as AuditView[];
 }
 
 /* ----------------------------- identity ------------------------------ */

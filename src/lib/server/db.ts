@@ -271,6 +271,15 @@ create table if not exists repo_policies (
   created_by text not null,
   created_at text not null
 );
+create table if not exists cli_device_codes (
+  device_code_hash text primary key,
+  user_code text not null unique,
+  device_name text not null,
+  status text not null default 'pending',
+  user_id text references users(id) on delete cascade,
+  expires_at text not null,
+  created_at text not null
+);
 `;
 
 type Db = DatabaseSync;
@@ -1132,4 +1141,87 @@ export function deleteShare(id: string, repoId: string): boolean {
     .prepare("delete from repo_shares where id = ? and repo_id = ?")
     .run(id, repoId);
   return res.changes > 0;
+}
+
+/* ------------------------- CLI device auth --------------------------- */
+
+export interface DeviceCodeRow {
+  device_code_hash: string;
+  user_code: string;
+  device_name: string;
+  status: string;
+  user_id: string | null;
+  expires_at: string;
+  created_at: string;
+}
+
+export function createDeviceCode(input: {
+  deviceCodeHash: string;
+  userCode: string;
+  deviceName: string;
+  expiresAt: string;
+}): void {
+  const db = getDb();
+  const now = nowIso();
+  db.prepare("delete from cli_device_codes where expires_at <= ?").run(now);
+  db.prepare(
+    `insert into cli_device_codes (device_code_hash, user_code, device_name, status, user_id, expires_at, created_at)
+     values (?, ?, ?, 'pending', null, ?, ?)`
+  ).run(input.deviceCodeHash, input.userCode, input.deviceName, input.expiresAt, now);
+}
+
+export function getDeviceCodeByUserCode(userCode: string): DeviceCodeRow | null {
+  const row = getDb()
+    .prepare("select * from cli_device_codes where upper(user_code) = upper(?)")
+    .get(userCode) as unknown as DeviceCodeRow | undefined;
+  return row ?? null;
+}
+
+export function approveDeviceCode(userCode: string, userId: string): boolean {
+  const res = getDb()
+    .prepare(
+      `update cli_device_codes
+       set status = 'approved', user_id = ?
+       where upper(user_code) = upper(?) and status = 'pending' and expires_at > ?`
+    )
+    .run(userId, userCode, nowIso());
+  return res.changes > 0;
+}
+
+export function denyDeviceCode(userCode: string): boolean {
+  const res = getDb()
+    .prepare(
+      `update cli_device_codes
+       set status = 'denied'
+       where upper(user_code) = upper(?) and status = 'pending' and expires_at > ?`
+    )
+    .run(userCode, nowIso());
+  return res.changes > 0;
+}
+
+export function consumeApprovedDeviceCode(deviceCodeHash: string): {
+  status: "pending" | "approved" | "denied" | "expired";
+  userId?: string;
+} {
+  const db = getDb();
+  const row = db
+    .prepare("select * from cli_device_codes where device_code_hash = ?")
+    .get(deviceCodeHash) as unknown as DeviceCodeRow | undefined;
+  if (!row || row.expires_at <= nowIso()) {
+    return { status: "expired" };
+  }
+  if (row.status === "denied") return { status: "denied" };
+  if (row.status === "consumed") return { status: "expired" };
+  if (row.status === "approved" && row.user_id) {
+    const res = db
+      .prepare(
+        "update cli_device_codes set status = 'consumed' where device_code_hash = ? and status = 'approved'"
+      )
+      .run(deviceCodeHash);
+    if (res.changes > 0) {
+      return { status: "approved", userId: row.user_id };
+    }
+    return { status: "expired" };
+  }
+  return { status: "pending" };
 }

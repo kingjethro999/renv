@@ -1547,7 +1547,7 @@ export const UnlimitedDesignHero = forwardRef<
           </h1>
 
           {/* 3. Supporting Subtitle: Staggered Word Typing Stream */}
-          <p className="mt-[46px] max-w-[340px] text-center text-[15.5px] font-normal leading-[1.52] tracking-[-0.015em] text-[#525252] dark:text-[#B4B4BC]">
+          <p className="mt-[40px] max-w-[390px] rounded-2xl bg-white/75 px-4 py-2.5 text-center text-[15.5px] font-normal leading-[1.52] tracking-[-0.015em] text-[#18181b] shadow-[0_2px_12px_rgba(0,0,0,0.04)] backdrop-blur-xs dark:bg-black/45 dark:text-[#FAFAFA]">
             <span className="inline">
               {subtitleWordsLine1.map((word, idx) => (
                 <React.Fragment key={`l1-${idx}`}>

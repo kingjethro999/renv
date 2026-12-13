@@ -5,7 +5,6 @@ import { CopyCommand } from "@/components/CopyCommand";
 import { Environments } from "@/components/Environments";
 import { Faq } from "@/components/Faq";
 import { Footer } from "@/components/Footer";
-import { GsapReveal } from "@/components/GsapReveal";
 import { Hero } from "@/components/Hero";
 import { Integrations } from "@/components/Integrations";
 import { Marquee } from "@/components/Marquee";
@@ -55,9 +54,7 @@ export default function Home() {
               </div>
               <CopyCommand command={INSTALL} className="w-full sm:w-[440px]" />
             </div>
-            <GsapReveal>
-              <RepoPreview />
-            </GsapReveal>
+            <RepoPreview />
           </div>
         </section>
 

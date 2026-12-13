@@ -13,7 +13,7 @@ const DEFAULT_GLYPHS = "01abcdef789xyz#$%*";
 export function DecryptedText({
   text,
   trigger = "view",
-  durationMs = 460,
+  durationMs = 260,
   scrambleChars = DEFAULT_GLYPHS,
   className,
 }: {

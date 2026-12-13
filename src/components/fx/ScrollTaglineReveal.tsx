@@ -32,15 +32,15 @@ export function ScrollTaglineReveal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         words,
-        { opacity: 0.24 },
+        { opacity: 0.42 },
         {
           opacity: 1,
           stagger: 0.08,
           ease: "none",
           scrollTrigger: {
             trigger: root,
-            start: "top 82%",
-            end: "bottom 46%",
+            start: "top 85%",
+            end: "bottom 48%",
             scrub: 0.6,
           },
         }

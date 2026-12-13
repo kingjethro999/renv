@@ -38,7 +38,7 @@ export function GsapReveal({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { opacity: 0, y, scale },
+        { opacity: 0.95, y, scale },
         {
           opacity: 1,
           y: 0,
@@ -49,7 +49,7 @@ export function GsapReveal({
           clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: el,
-            start: "top 90%",
+            start: "top 95%",
             once: true,
           },
         }

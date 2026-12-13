@@ -7,7 +7,6 @@ import { ArrowLeft, KeyRound, Loader2, Lock, MailCheck, ShieldCheck } from "luci
 import Image from "next/image";
 import { Logo, LogoMark } from "@/components/Logo";
 import { CipherParticleField } from "@/components/fx/CipherParticleField";
-import { DecryptedText } from "@/components/fx/DecryptedText";
 import {
   completeMagicLink,
   firebaseConfigured,
@@ -150,10 +149,7 @@ export default function LoginPage() {
 
         <div className="relative z-10 my-auto max-w-md py-12">
           <h2 className="title text-3xl font-semibold text-night-ink">
-            <DecryptedText
-              text="Identity proves who you are. Your vault key proves what you can read."
-              trigger="mount"
-            />
+            Identity proves who you are. Your vault key proves what you can read.
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-night-ink-2">
             Firebase confirms your account session, while encryption keys are

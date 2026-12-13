@@ -19,7 +19,7 @@ export default function NotFound() {
           404 / Not found
         </p>
         <h1 className="title mt-3 text-3xl font-semibold text-night-ink">
-          <DecryptedText text="Route does not exist." trigger="mount" />
+          <DecryptedText text="Route does not exist." trigger="mount" durationMs={180} />
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-night-ink-2">
           The repository, page, or path you asked for is missing or you lack a

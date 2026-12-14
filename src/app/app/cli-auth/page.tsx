@@ -59,7 +59,7 @@ function CliAuthInner() {
   };
 
   return (
-    <div className="mx-auto max-w-md pt-10">
+    <div className="mx-auto max-w-md px-4 pt-12 pb-16">
       <div className="bezel-frame rounded-2xl border border-line-strong/60 p-1.5">
         <div className="rounded-xl border border-line bg-surface p-6 sm:p-8">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-canvas text-ink">

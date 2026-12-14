@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowLeft } from "lucide-react";
+import { Activity } from "lucide-react";
 import type { AuditEvent } from "@/components/app/repo/types";
 
 const FILTERS = [
@@ -59,15 +59,9 @@ export default function AuditLogPage() {
   }, [events, filter]);
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div>
-        <Link
-          href="/app"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink"
-        >
-          <ArrowLeft size={14} /> Repositories
-        </Link>
-        <h1 className="title mt-2 text-2xl font-semibold text-ink sm:text-3xl">
+        <h1 className="title text-2xl font-semibold text-ink">
           Audit log
         </h1>
         <p className="mt-1 text-sm text-ink-2">
@@ -76,17 +70,23 @@ export default function AuditLogPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {FILTERS.map((f) => (
+      <div
+        className="inline-flex flex-wrap overflow-hidden rounded-md border border-line bg-surface"
+        role="group"
+        aria-label="Filter audit events"
+      >
+        {FILTERS.map((f, idx) => (
           <button
             key={f.id}
             type="button"
             onClick={() => setFilter(f.id)}
             aria-pressed={filter === f.id}
-            className={`press rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 text-xs font-medium transition-colors ${
+              idx > 0 ? "border-l border-line" : ""
+            } ${
               filter === f.id
-                ? "border-ink bg-ink text-white"
-                : "border-line bg-surface text-ink-2 hover:border-ink hover:text-ink"
+                ? "bg-ink text-white"
+                : "text-ink-2 hover:bg-surface-2 hover:text-ink"
             }`}
           >
             {f.label}
@@ -110,7 +110,7 @@ export default function AuditLogPage() {
           No audit events match this filter yet.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden rounded-md border border-line bg-surface">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[620px]">
               <thead>

@@ -181,7 +181,7 @@ export default function OrgPage() {
 
   if (!org && !error) {
     return (
-      <div className="space-y-4 py-8">
+      <div className="mx-auto w-full max-w-[1280px] space-y-4 px-4 py-8 sm:px-6 lg:px-8">
         <div className="h-16 animate-pulse rounded-xl border border-line bg-surface" />
         <div className="h-40 animate-pulse rounded-xl border border-line bg-surface" />
       </div>
@@ -189,7 +189,7 @@ export default function OrgPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <div>
         <Link
           href="/app"

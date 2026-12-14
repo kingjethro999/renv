@@ -40,6 +40,27 @@ func Init(args []string) error {
 		return err
 	}
 
+	defaultSelected := func() []string {
+		var gitignored []string
+		var fallback []string
+		for _, c := range candidates {
+			if c.Sensitive {
+				continue
+			}
+			fallback = append(fallback, c.Path)
+			if c.Kind == "dotenv" && c.GitIgnored {
+				gitignored = append(gitignored, c.Path)
+			}
+		}
+		if len(gitignored) > 0 {
+			return gitignored
+		}
+		if len(fallback) > 0 {
+			return fallback
+		}
+		return []string{".env"}
+	}
+
 	var selectedFiles []string
 	if len(candidates) == 0 {
 		fmt.Println("No configuration files detected; defaulting binding to .env.")
@@ -47,34 +68,33 @@ func Init(args []string) error {
 	} else {
 		fmt.Println("Detected configuration candidates:")
 		for i, c := range candidates {
-			tag := c.Kind
+			var parts []string
 			if c.Sensitive {
-				tag = "SENSITIVE " + c.Kind
+				parts = append(parts, "SENSITIVE "+c.Kind)
+			} else {
+				parts = append(parts, c.Kind)
 			}
-			fmt.Printf("  [%d] %-28s (%s)\n", i+1, c.Path, tag)
+			if c.GitIgnored {
+				parts = append(parts, "gitignored")
+			} else if !c.Sensitive && c.Kind == "config" {
+				parts = append(parts, "tracked")
+			}
+			if c.Kind == "dotenv" {
+				parts = append(parts, fmt.Sprintf("%d keys", c.KeyCount))
+			}
+			fmt.Printf("  [%d] %-28s (%s)\n", i+1, c.Path, strings.Join(parts, ", "))
 		}
 
 		if *yesFlag {
-			for _, c := range candidates {
-				if !c.Sensitive {
-					selectedFiles = append(selectedFiles, c.Path)
-				}
-			}
-			if len(selectedFiles) == 0 {
-				selectedFiles = []string{".env"}
-			}
+			selectedFiles = defaultSelected()
 		} else {
-			raw, err := prompt.Line("Select files to track (comma numbers, 'all', or Enter for non-sensitive): ")
+			raw, err := prompt.Line("Select files to track (comma numbers, 'all', or Enter for default): ")
 			if err != nil {
 				return err
 			}
 			raw = strings.TrimSpace(raw)
 			if raw == "" {
-				for _, c := range candidates {
-					if !c.Sensitive {
-						selectedFiles = append(selectedFiles, c.Path)
-					}
-				}
+				selectedFiles = defaultSelected()
 			} else if strings.EqualFold(raw, "all") {
 				for _, c := range candidates {
 					selectedFiles = append(selectedFiles, c.Path)

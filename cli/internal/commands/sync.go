@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	"github.com/kingjethro999/renv/cli/internal/api"
 	"github.com/kingjethro999/renv/cli/internal/crypto"
@@ -94,6 +95,13 @@ func Pull(args []string) error {
 	return nil
 }
 
+func varKey(filePath, name string) string {
+	if filePath == "" {
+		filePath = ".env"
+	}
+	return filePath + "\x00" + name
+}
+
 type localEntry struct {
 	Name     string
 	Value    string
@@ -112,7 +120,7 @@ func readLocalTracked(cwd string, files []string) (map[string]localEntry, error)
 			return nil, err
 		}
 		for _, e := range envfile.Parse(string(raw)) {
-			out[e.Name] = localEntry{Name: e.Name, Value: e.Value, FilePath: fp}
+			out[varKey(fp, e.Name)] = localEntry{Name: e.Name, Value: e.Value, FilePath: fp}
 		}
 	}
 	return out, nil
@@ -158,32 +166,60 @@ func Diff(args []string) error {
 		return err
 	}
 
-	remote := map[string]string{}
+	remote := map[string]localEntry{}
 	for _, r := range remoteRows {
 		plain, err := crypto.DecryptField(r.Ciphertext, repoDEK, crypto.FieldAAD(repoID, branch, env, r.Name))
 		if err != nil {
-			fmt.Printf("? %-28s undecryptable (%v)\n", r.Name, err)
+			fmt.Printf("? %-28s (%s) undecryptable (%v)\n", r.Name, r.FilePath, err)
 			continue
 		}
-		remote[r.Name] = plain
+		fp := r.FilePath
+		if fp == "" {
+			fp = ".env"
+		}
+		remote[varKey(fp, r.Name)] = localEntry{Name: r.Name, Value: plain, FilePath: fp}
 	}
 
+	var localKeys []string
+	for k := range local {
+		localKeys = append(localKeys, k)
+	}
+	sort.Slice(localKeys, func(i, j int) bool {
+		li, lj := local[localKeys[i]], local[localKeys[j]]
+		if li.FilePath != lj.FilePath {
+			return li.FilePath < lj.FilePath
+		}
+		return li.Name < lj.Name
+	})
+
 	changes := 0
-	for name, le := range local {
-		rv, exists := remote[name]
+	for _, k := range localKeys {
+		le := local[k]
+		re, exists := remote[k]
 		if !exists {
-			fmt.Printf("+ %-28s (%s, local only)\n", name, le.FilePath)
+			fmt.Printf("+ %-28s (%s, local only)\n", le.Name, le.FilePath)
 			changes++
-		} else if rv != le.Value {
-			fmt.Printf("~ %-28s (%s, modified locally; values hidden)\n", name, le.FilePath)
+		} else if re.Value != le.Value {
+			fmt.Printf("~ %-28s (%s, modified locally; values hidden)\n", le.Name, le.FilePath)
 			changes++
 		}
 	}
-	for name := range remote {
-		if _, exists := local[name]; !exists {
-			fmt.Printf("- %-28s (remote only, missing locally)\n", name)
-			changes++
+
+	var remoteOnly []localEntry
+	for k, re := range remote {
+		if _, exists := local[k]; !exists {
+			remoteOnly = append(remoteOnly, re)
 		}
+	}
+	sort.Slice(remoteOnly, func(i, j int) bool {
+		if remoteOnly[i].FilePath != remoteOnly[j].FilePath {
+			return remoteOnly[i].FilePath < remoteOnly[j].FilePath
+		}
+		return remoteOnly[i].Name < remoteOnly[j].Name
+	})
+	for _, re := range remoteOnly {
+		fmt.Printf("- %-28s (%s, remote only, missing locally)\n", re.Name, re.FilePath)
+		changes++
 	}
 
 	if changes == 0 {
@@ -243,7 +279,7 @@ func Push(args []string) error {
 	for _, r := range remoteRows {
 		plain, err := crypto.DecryptField(r.Ciphertext, repoDEK, crypto.FieldAAD(repoID, branch, env, r.Name))
 		if err == nil {
-			remote[r.Name] = plain
+			remote[varKey(r.FilePath, r.Name)] = plain
 		}
 	}
 
@@ -254,14 +290,20 @@ func Push(args []string) error {
 		value    string
 	}
 	var pending []pendingChange
-	for name, le := range local {
-		rv, exists := remote[name]
+	for k, le := range local {
+		rv, exists := remote[k]
 		if !exists {
-			pending = append(pending, pendingChange{action: "add", name: name, filePath: le.FilePath, value: le.Value})
+			pending = append(pending, pendingChange{action: "add", name: le.Name, filePath: le.FilePath, value: le.Value})
 		} else if rv != le.Value {
-			pending = append(pending, pendingChange{action: "update", name: name, filePath: le.FilePath, value: le.Value})
+			pending = append(pending, pendingChange{action: "update", name: le.Name, filePath: le.FilePath, value: le.Value})
 		}
 	}
+	sort.Slice(pending, func(i, j int) bool {
+		if pending[i].filePath != pending[j].filePath {
+			return pending[i].filePath < pending[j].filePath
+		}
+		return pending[i].name < pending[j].name
+	})
 
 	if len(pending) == 0 {
 		fmt.Println("Everything up to date.")

@@ -434,7 +434,7 @@ export function CliHero({ version }: { version: string }) {
     >
       <CipherParticleField theme="dark" density={40} className="opacity-55" />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-22 lg:grid-cols-[1.02fr_1.18fr] lg:gap-12">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-28 pb-16 sm:px-6 sm:pt-32 sm:pb-24 lg:grid-cols-[1.02fr_1.18fr] lg:gap-12">
         <div className="min-w-0">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-night-line bg-night-surface px-3 py-1 font-mono text-[11px] text-night-ink-2">
             <span className="h-1.5 w-1.5 rounded-full bg-mint" />

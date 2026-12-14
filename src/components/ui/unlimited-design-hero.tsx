@@ -1322,7 +1322,7 @@ export const UnlimitedDesignHero = forwardRef<
         ref={ref}
         aria-labelledby={`${instanceId}-hero-heading`}
         className={cn(
-          "relative flex min-h-[685px] w-full flex-col items-center justify-center overflow-hidden bg-[#F4F4F4] px-4 py-12 text-[#050505] antialiased selection:bg-pine selection:text-white dark:bg-[#0E0E0E] dark:text-[#F5F5F5] dark:selection:text-white",
+          "relative flex min-h-[685px] w-full flex-col items-center justify-center overflow-hidden bg-[#F4F4F4] px-4 pt-24 pb-12 text-[#050505] antialiased selection:bg-pine selection:text-white sm:pt-28 sm:pb-16 dark:bg-[#0E0E0E] dark:text-[#F5F5F5] dark:selection:text-white",
           className
         )}
         style={{

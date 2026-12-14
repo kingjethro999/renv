@@ -142,6 +142,54 @@ export async function unlockVault(
   );
 }
 
+/**
+ * Re-wrap the existing vault DEK under a new passphrase without re-encrypting
+ * any repositories, identity keys, or variable values.
+ */
+export async function rotateVaultPassphrase(
+  currentPassphrase: string,
+  newPassphrase: string,
+  wrappedVaultKey: string
+): Promise<{ salt: string; wrappedVaultKey: string; dek: CryptoKey }> {
+  const parts = wrappedVaultKey.split("$");
+  if (parts.length !== 5 || parts[0] !== "v1") {
+    throw new Error("Invalid wrapped vault key format");
+  }
+  const [, oldSalt, ivB64, tagB64, ctB64] = parts;
+  const oldKek = await deriveKek(currentPassphrase, oldSalt!);
+  const combined = new Uint8Array(b64urlToBytes(ctB64!).length + TAG_BYTES);
+  combined.set(b64urlToBytes(ctB64!));
+  combined.set(b64urlToBytes(tagB64!), combined.length - TAG_BYTES);
+
+  const extractableDek = await crypto.subtle.unwrapKey(
+    "raw",
+    combined,
+    oldKek,
+    { name: "AES-GCM", iv: b64urlToBytes(ivB64!) },
+    { name: "AES-GCM" },
+    true,
+    ["encrypt", "decrypt", "wrapKey", "unwrapKey"]
+  );
+
+  const salt = generateSalt();
+  const newKek = await deriveKek(newPassphrase, salt);
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const wrapped = await crypto.subtle.wrapKey("raw", extractableDek, newKek, {
+    name: "AES-GCM",
+    iv,
+  });
+  const { ct, tag } = splitTag(wrapped);
+  const nextWrappedVaultKey = [
+    "v1",
+    salt,
+    bytesToB64url(iv),
+    bytesToB64url(tag),
+    bytesToB64url(ct),
+  ].join("$");
+  const dek = await unlockVault(newPassphrase, nextWrappedVaultKey);
+  return { salt, wrappedVaultKey: nextWrappedVaultKey, dek };
+}
+
 const SHARE_AAD = "renv:share:v1";
 
 async function wrapRaw(

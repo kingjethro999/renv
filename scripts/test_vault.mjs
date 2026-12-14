@@ -7,6 +7,7 @@ import {
   fieldAad,
   generateDek,
   generateIdentityKeyPair,
+  rotateVaultPassphrase,
   setupVault,
   unlockVault,
   unwrapForRecipient,
@@ -68,5 +69,16 @@ const repoKeyForB = await unwrapForRecipient(shareWrapped, idB.privateKey, idA.p
 assert.equal(await decryptField(ct, repoKeyForB, aad), "postgres://secret-value");
 const idC = await generateIdentityKeyPair();
 await assert.rejects(() => unwrapForRecipient(shareWrapped, idC.privateKey, idA.publicKeySpki));
+
+// Passphrase rotation re-wraps the same vault DEK under a new passphrase.
+const NEW_PASS = "rotated vault passphrase 99";
+const rotated = await rotateVaultPassphrase(PASS, NEW_PASS, wrappedVaultKey);
+await assert.rejects(() => unlockVault(PASS, rotated.wrappedVaultKey));
+const unlockedRotated = await unlockVault(NEW_PASS, rotated.wrappedVaultKey);
+const unwrappedRepoAfterRotate = await unwrapRepoKey(wrappedRepo, unlockedRotated);
+assert.equal(
+  await decryptField(ct, unwrappedRepoAfterRotate, aad),
+  "postgres://secret-value"
+);
 
 console.log("vault crypto: all tests passed");

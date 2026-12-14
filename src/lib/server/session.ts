@@ -72,6 +72,13 @@ export function createCliSession(userId: string): string {
   return token;
 }
 
+export async function getCurrentSessionHash(): Promise<string | null> {
+  const bearer = await getBearerToken();
+  if (bearer) return sha256Hex(bearer);
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? sha256Hex(token) : null;
+}
+
 export async function getSessionUser(): Promise<SessionUser | null> {
   const bearer = await getBearerToken();
   if (bearer) {

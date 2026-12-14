@@ -184,7 +184,7 @@ create table if not exists variables (
   ciphertext text not null,
   updated_by text,
   updated_at text not null,
-  unique(repo_id, branch, environment, name)
+  unique(repo_id, branch, environment, file_path, name)
 );
 create table if not exists organizations (
   id text primary key,
@@ -299,6 +299,7 @@ export function getDb(): Db {
   ensureColumn(db, "users", "identity_wrapped_private", "TEXT");
   ensureColumn(db, "repositories", "org_id", "TEXT");
   ensureColumn(db, "variables", "file_path", "TEXT NOT NULL DEFAULT '.env'");
+  ensureVariablesFilePathUnique(db);
   cached = db;
   return db;
 }
@@ -310,6 +311,48 @@ function ensureColumn(db: Db, table: string, column: string, decl: string): void
   if (!cols.some((c) => c.name === column)) {
     db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${decl}`);
   }
+}
+
+function ensureVariablesFilePathUnique(db: Db): void {
+  const row = db
+    .prepare("select sql from sqlite_master where type = 'table' and name = 'variables'")
+    .get() as unknown as { sql?: string } | undefined;
+  const ddl = (row?.sql ?? "").toLowerCase().replace(/\s+/g, " ");
+  if (!ddl || ddl.includes("unique(repo_id, branch, environment, file_path, name)")) {
+    return;
+  }
+  db.exec(`
+    begin immediate;
+    create table variables_new (
+      id text primary key,
+      repo_id text not null references repositories(id) on delete cascade,
+      branch text not null default 'main',
+      environment text not null default 'development',
+      file_path text not null default '.env',
+      name text not null,
+      ciphertext text not null,
+      updated_by text,
+      updated_at text not null,
+      unique(repo_id, branch, environment, file_path, name)
+    );
+    insert or replace into variables_new (
+      id, repo_id, branch, environment, file_path, name, ciphertext, updated_by, updated_at
+    )
+    select
+      id,
+      repo_id,
+      branch,
+      environment,
+      coalesce(nullif(trim(file_path), ''), '.env'),
+      name,
+      ciphertext,
+      updated_by,
+      updated_at
+    from variables;
+    drop table variables;
+    alter table variables_new rename to variables;
+    commit;
+  `);
 }
 
 /* ------------------------------- users ------------------------------- */
@@ -344,6 +387,16 @@ export function getUserById(id: string): UserRow | null {
     .prepare("select * from users where id = ?")
     .get(id) as unknown as UserRow | undefined;
   return row ?? null;
+}
+
+export function updateUserDisplayName(
+  userId: string,
+  displayName: string | null
+): UserRow | null {
+  getDb()
+    .prepare("update users set display_name = ?, updated_at = ? where id = ?")
+    .run(displayName, nowIso(), userId);
+  return getUserById(userId);
 }
 
 export function setVault(
@@ -388,6 +441,60 @@ export function getSessionUserRow(tokenHash: string): UserRow | null {
 
 export function deleteSessionRow(tokenHash: string): void {
   getDb().prepare("delete from sessions where token_hash = ?").run(tokenHash);
+}
+
+export interface SessionInfo {
+  id: string;
+  expiresAt: string;
+  current: boolean;
+}
+
+export function listUserSessions(
+  userId: string,
+  currentTokenHash: string | null
+): SessionInfo[] {
+  const db = getDb();
+  const now = nowIso();
+  db.prepare("delete from sessions where user_id = ? and expires_at <= ?").run(
+    userId,
+    now
+  );
+  const rows = db
+    .prepare(
+      "select token_hash, expires_at from sessions where user_id = ? and expires_at > ? order by expires_at desc"
+    )
+    .all(userId, now) as unknown as Array<{
+    token_hash: string;
+    expires_at: string;
+  }>;
+  return rows.map((r) => ({
+    id: r.token_hash.slice(0, 12),
+    expiresAt: r.expires_at,
+    current: Boolean(currentTokenHash && r.token_hash === currentTokenHash),
+  }));
+}
+
+export function revokeUserSessionByPrefix(
+  userId: string,
+  prefix: string
+): boolean {
+  if (!/^[a-f0-9]{12}$/.test(prefix)) return false;
+  const res = getDb()
+    .prepare(
+      "delete from sessions where user_id = ? and token_hash like ? || '%'"
+    )
+    .run(userId, prefix);
+  return res.changes > 0;
+}
+
+export function revokeOtherUserSessions(
+  userId: string,
+  currentTokenHash: string
+): number {
+  const res = getDb()
+    .prepare("delete from sessions where user_id = ? and token_hash != ?")
+    .run(userId, currentTokenHash);
+  return Number(res.changes ?? 0);
 }
 
 /* ---------------------------- repositories --------------------------- */
@@ -462,7 +569,7 @@ export function listVariables(
 ): VariableRow[] {
   return getDb()
     .prepare(
-      "select * from variables where repo_id = ? and branch = ? and environment = ? order by name asc"
+      "select * from variables where repo_id = ? and branch = ? and environment = ? order by file_path asc, name asc"
     )
     .all(repoId, branch, environment) as unknown as VariableRow[];
 }
@@ -471,13 +578,15 @@ export function getVariable(
   repoId: string,
   branch: string,
   environment: string,
-  name: string
+  name: string,
+  filePath = ".env"
 ): VariableRow | null {
+  const fp = filePath && filePath.trim() ? filePath.trim() : ".env";
   const row = getDb()
     .prepare(
-      "select * from variables where repo_id = ? and branch = ? and environment = ? and name = ?"
+      "select * from variables where repo_id = ? and branch = ? and environment = ? and file_path = ? and name = ?"
     )
-    .get(repoId, branch, environment, name) as unknown as VariableRow | undefined;
+    .get(repoId, branch, environment, fp, name) as unknown as VariableRow | undefined;
   return row ?? null;
 }
 
@@ -496,8 +605,8 @@ export function upsertVariable(input: {
   db.prepare(
     `insert into variables (id, repo_id, branch, environment, file_path, name, ciphertext, updated_by, updated_at)
      values (?, ?, ?, ?, ?, ?, ?, ?, ?)
-     on conflict(repo_id, branch, environment, name)
-     do update set file_path = excluded.file_path, ciphertext = excluded.ciphertext, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
+     on conflict(repo_id, branch, environment, file_path, name)
+     do update set ciphertext = excluded.ciphertext, updated_by = excluded.updated_by, updated_at = excluded.updated_at`
   ).run(
     newId(),
     input.repoId,
@@ -511,22 +620,24 @@ export function upsertVariable(input: {
   );
   return db
     .prepare(
-      "select * from variables where repo_id = ? and branch = ? and environment = ? and name = ?"
+      "select * from variables where repo_id = ? and branch = ? and environment = ? and file_path = ? and name = ?"
     )
-    .get(input.repoId, input.branch, input.environment, input.name) as unknown as VariableRow;
+    .get(input.repoId, input.branch, input.environment, filePath, input.name) as unknown as VariableRow;
 }
 
 export function deleteVariable(input: {
   repoId: string;
   branch: string;
   environment: string;
+  filePath?: string;
   name: string;
 }): boolean {
+  const fp = input.filePath && input.filePath.trim() ? input.filePath.trim() : ".env";
   const res = getDb()
     .prepare(
-      "delete from variables where repo_id = ? and branch = ? and environment = ? and name = ?"
+      "delete from variables where repo_id = ? and branch = ? and environment = ? and file_path = ? and name = ?"
     )
-    .run(input.repoId, input.branch, input.environment, input.name);
+    .run(input.repoId, input.branch, input.environment, fp, input.name);
   return res.changes > 0;
 }
 

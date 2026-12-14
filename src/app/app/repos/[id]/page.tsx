@@ -28,6 +28,7 @@ import {
   unwrapRepoKey,
 } from "@/lib/vault";
 import { ensureIdentityPrivate } from "@/lib/identity";
+import { useLiveSync } from "@/lib/use-live-sync";
 import { VariablesPanel } from "@/components/app/repo/VariablesPanel";
 import { BranchesPanel } from "@/components/app/repo/BranchesPanel";
 import { CommitsPanel } from "@/components/app/repo/CommitsPanel";
@@ -179,6 +180,12 @@ export default function RepoPage() {
     loadPolicies,
     loadAudit,
   ]);
+
+  const { live } = useLiveSync({
+    repoId,
+    enabled: Boolean(repoDek),
+    onSync: reloadWorkspaceData,
+  });
 
   const loadRepo = useCallback(
     async (vaultDek: CryptoKey) => {
@@ -505,6 +512,15 @@ export default function RepoPage() {
             </div>
 
             <div className="ml-auto flex flex-wrap items-center gap-2">
+              {live && (
+                <span
+                  title="Connected to live updates"
+                  className="inline-flex h-7 items-center gap-1.5 rounded-full border border-pine/25 bg-pine-soft px-2.5 font-mono text-xs font-medium text-pine"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-pine" />
+                  Live
+                </span>
+              )}
               {access && (
                 <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 font-mono text-xs font-medium text-ink-2">
                   <ShieldCheck size={12} className="text-pine" />

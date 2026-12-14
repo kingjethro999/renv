@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Activity } from "lucide-react";
 import type { AuditEvent } from "@/components/app/repo/types";
+import { useLiveSync } from "@/lib/use-live-sync";
 
 const FILTERS = [
   { id: "all", label: "All events" },
@@ -23,30 +24,55 @@ export default function AuditLogPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const loadEvents = useCallback(async () => {
+    try {
+      const res = await fetch("/api/audit", { cache: "no-store" });
+      if (res.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!res.ok) throw new Error("Could not load audit log.");
+      const data = (await res.json()) as { events: AuditEvent[] };
+      setEvents(data.events);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not load audit log."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/audit");
+    fetch("/api/audit", { cache: "no-store" })
+      .then(async (res) => {
         if (res.status === 401) {
-          router.replace("/login");
-          return;
+          if (!cancelled) router.replace("/login");
+          return null;
         }
         if (!res.ok) throw new Error("Could not load audit log.");
-        const data = (await res.json()) as { events: AuditEvent[] };
-        if (!cancelled) setEvents(data.events);
-      } catch (err) {
+        return (await res.json()) as { events: AuditEvent[] };
+      })
+      .then((data) => {
+        if (!cancelled && data) setEvents(data.events);
+      })
+      .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not load audit log.");
+          setError(
+            err instanceof Error ? err.message : "Could not load audit log."
+          );
         }
-      } finally {
+      })
+      .finally(() => {
         if (!cancelled) setLoading(false);
-      }
-    })();
+      });
     return () => {
       cancelled = true;
     };
   }, [router]);
+
+  useLiveSync({ onSync: loadEvents });
 
   const filtered = useMemo(() => {
     if (filter === "all") return events;

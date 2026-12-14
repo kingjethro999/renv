@@ -30,6 +30,7 @@ import {
 } from "@/lib/vault";
 import { ensureIdentityPrivate } from "@/lib/identity";
 import { timeAgo } from "@/lib/time";
+import { useLiveSync } from "@/lib/use-live-sync";
 
 interface Me {
   user: { id: string; email: string | null; displayName: string | null };
@@ -136,6 +137,17 @@ export default function AppHomePage() {
     },
     [loadRepos, loadOrgs, loadActivity]
   );
+
+  const syncDashboard = useCallback(() => {
+    void loadRepos();
+    void loadOrgs();
+    void loadActivity();
+  }, [loadRepos, loadOrgs, loadActivity]);
+
+  useLiveSync({
+    enabled: stage === "ready",
+    onSync: syncDashboard,
+  });
 
   useEffect(() => {
     let cancelled = false;

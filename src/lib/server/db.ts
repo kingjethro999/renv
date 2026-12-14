@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { newId, nowIso, sha256Hex } from "./crypto";
+import { emitWorkspaceEvent } from "./events";
 
 /**
  * SQLite store (built-in node:sqlite, zero dependencies).
@@ -1019,6 +1020,11 @@ export function addAudit(input: {
       input.environment ?? null,
       nowIso()
     );
+  emitWorkspaceEvent({
+    type: input.action,
+    repoId: input.repoId,
+    userId: input.userId,
+  });
 }
 
 export function listRepoAudit(repoId: string, limit = 80): AuditView[] {

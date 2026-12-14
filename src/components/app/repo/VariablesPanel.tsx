@@ -156,6 +156,7 @@ export function VariablesPanel({
       ? window.location.origin
       : "http://localhost:3000";
   const slug = repoSlug || "repository";
+  const safeEnv = env || "development";
 
   const fileList = useMemo(() => {
     const set = new Set<string>();
@@ -872,7 +873,7 @@ export function VariablesPanel({
                 <code className="font-mono">mobile/.env</code>).
               </p>
               <CopyCommand
-                command={`renv login --server ${origin} && renv init --repo ${slug} --branch ${branch} --env ${env} && renv push -m "initial encrypted config"`}
+                command={`renv login --server ${origin} && renv init --repo ${slug} --branch ${branch} --env ${safeEnv} && renv push -m "initial encrypted config"`}
                 className="mt-3"
               />
             </div>
@@ -883,7 +884,7 @@ export function VariablesPanel({
                 <span>...or run without plaintext .env files on disk</span>
               </div>
               <CopyCommand
-                command={`renv clone ${slug} --branch ${branch} --env ${env} && renv run -- npm run dev`}
+                command={`renv clone ${slug} --branch ${branch} --env ${safeEnv} && renv run -- npm run dev`}
                 className="mt-3"
               />
             </div>

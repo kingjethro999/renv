@@ -631,6 +631,7 @@ export default function RepoPage() {
               {tab === "variables" && (
                 <VariablesPanel
                   repoId={repo.id}
+                  repoSlug={repo.slug}
                   repoDek={repoDek}
                   branch={branch}
                   onBranchChange={setBranch}

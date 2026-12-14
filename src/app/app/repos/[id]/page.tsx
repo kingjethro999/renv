@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   Activity,
+  Check,
   Eye,
   EyeOff,
   FileCode2,
@@ -12,10 +13,13 @@ import {
   GitCommitHorizontal,
   GitPullRequest,
   Loader2,
+  Lock,
   Settings,
   Shield,
   ShieldCheck,
+  Terminal,
 } from "lucide-react";
+import { LogoMark } from "@/components/Logo";
 import {
   getVaultDek,
   setVaultDek,
@@ -80,11 +84,14 @@ export default function RepoPage() {
 
   const [me, setMe] = useState<Me | null>(null);
   const [repo, setRepo] = useState<Repo | null>(null);
+  const [orgSlug, setOrgSlug] = useState<string | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   const [repoDek, setRepoDek] = useState<CryptoKey | null>(null);
   const [identityReady, setIdentityReady] = useState(false);
   const [passphrase, setPassphrase] = useState("");
   const [showPassphrase, setShowPassphrase] = useState(false);
+  const [copiedClone, setCopiedClone] = useState(false);
+  const cloneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -275,6 +282,53 @@ export default function RepoPage() {
     };
   }, [repoDek, repoId, branch, env]);
 
+  useEffect(() => {
+    if (!repo?.org_id) return;
+    const orgId = repo.org_id;
+    let cancelled = false;
+    fetch("/api/organizations")
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as {
+          organizations?: { id: string; slug: string }[];
+        };
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const found = data?.organizations?.find((o) => o.id === orgId);
+        setOrgSlug(found?.slug ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [repo?.org_id]);
+
+  useEffect(
+    () => () => {
+      if (cloneTimer.current) clearTimeout(cloneTimer.current);
+    },
+    []
+  );
+
+  const copyCloneCommand = async () => {
+    if (!repo) return;
+    const cmd = `renv clone ${repo.slug}`;
+    try {
+      await navigator.clipboard.writeText(cmd);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = cmd;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    setCopiedClone(true);
+    if (cloneTimer.current) clearTimeout(cloneTimer.current);
+    cloneTimer.current = setTimeout(() => setCopiedClone(false), 1800);
+  };
+
   const onUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -319,15 +373,21 @@ export default function RepoPage() {
 
   if (me && !me.vault.setup) {
     return (
-      <div className="mx-auto max-w-md pt-10">
-        <div className="rounded-xl border border-line bg-surface p-6 text-center">
+      <div className="mx-auto w-full max-w-[400px] px-4 pt-16 pb-16">
+        <div className="flex justify-center">
+          <LogoMark size={44} />
+        </div>
+        <h1 className="mt-6 text-center text-2xl font-light tracking-[-0.01em] text-ink">
+          Create your vault first
+        </h1>
+        <div className="mt-5 rounded-md border border-line bg-surface p-5 text-center">
           <p className="text-sm text-ink-2">
             Create your vault passphrase first so this repository&rsquo;s
             encryption key can be unwrapped locally.
           </p>
           <Link
             href="/app"
-            className="press mt-4 inline-flex rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-white hover:opacity-85"
+            className="press mt-4 inline-flex h-9 w-full items-center justify-center rounded-md bg-pine text-sm font-medium text-white transition-colors hover:bg-pine-strong"
           >
             Set up vault
           </Link>
@@ -338,65 +398,72 @@ export default function RepoPage() {
 
   if (!repoDek && access !== "org") {
     return (
-      <div className="mx-auto max-w-md pt-10">
-        <div className="bezel-frame rounded-2xl border border-line-strong/60 p-1.5">
-          <div className="rounded-xl border border-line bg-surface p-6 sm:p-8">
-            <h1 className="text-xl font-semibold tracking-[-0.02em] text-ink">
-              Unlock your vault
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-              Enter your vault passphrase to unwrap this repository&rsquo;s key
-              in this tab. It never reaches the server.
-            </p>
-            {error && (
-              <p
-                role="alert"
-                className="mt-4 rounded-lg border border-danger/30 bg-danger-bg px-3 py-2.5 text-sm text-danger"
-              >
-                {error}
-              </p>
-            )}
-            <form onSubmit={onUnlock} className="mt-5 space-y-4">
-              <div>
-                <label htmlFor="vault-pass" className="block text-sm font-medium text-ink">
-                  Vault passphrase
-                </label>
-                <div className="relative mt-1.5">
-                  <input
-                    id="vault-pass"
-                    type={showPassphrase ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    value={passphrase}
-                    onChange={(e) => setPassphrase(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-line bg-surface pr-10 pl-3 text-sm text-ink focus:border-ink focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassphrase((v) => !v)}
-                    aria-label={showPassphrase ? "Hide passphrase" : "Show passphrase"}
-                    className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center text-ink-3 transition-colors hover:text-ink"
-                  >
-                    {showPassphrase ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={busy}
-                className="press flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-50"
-              >
-                {busy && <Loader2 size={16} className="animate-spin" />}
-                Unlock
-              </button>
-            </form>
-            <Link
-              href="/app"
-              className="mt-4 inline-block text-sm font-medium text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink"
+      <div className="mx-auto w-full max-w-[400px] px-4 pt-16 pb-16">
+        <div className="flex justify-center">
+          <LogoMark size={44} />
+        </div>
+        <h1 className="mt-6 text-center text-2xl font-light tracking-[-0.01em] text-ink">
+          Unlock your vault
+        </h1>
+        <p className="mt-2 text-center text-sm leading-relaxed text-ink-2">
+          Enter your vault passphrase to unwrap this repository&rsquo;s key in
+          this tab. It never reaches the server.
+        </p>
+        {error && (
+          <p
+            role="alert"
+            className="mt-5 rounded-md border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
+          >
+            {error}
+          </p>
+        )}
+        <form
+          onSubmit={onUnlock}
+          className="mt-5 space-y-4 rounded-md border border-line bg-surface p-4"
+        >
+          <div>
+            <label
+              htmlFor="vault-pass"
+              className="block text-sm font-medium text-ink"
             >
-              All repositories
-            </Link>
+              Vault passphrase
+            </label>
+            <div className="relative mt-1.5">
+              <input
+                id="vault-pass"
+                type={showPassphrase ? "text" : "password"}
+                required
+                autoFocus
+                autoComplete="current-password"
+                value={passphrase}
+                onChange={(e) => setPassphrase(e.target.value)}
+                className="h-9 w-full rounded-md border border-line bg-canvas pr-9 pl-3 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassphrase((v) => !v)}
+                aria-label={
+                  showPassphrase ? "Hide passphrase" : "Show passphrase"
+                }
+                className="absolute inset-y-0 right-0 inline-flex w-9 items-center justify-center text-ink-3 transition-colors hover:text-ink"
+              >
+                {showPassphrase ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
           </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="press flex h-9 w-full items-center justify-center gap-2 rounded-md bg-pine text-sm font-medium text-white transition-colors hover:bg-pine-strong disabled:opacity-50"
+          >
+            {busy && <Loader2 size={15} className="animate-spin" />}
+            Unlock
+          </button>
+        </form>
+        <div className="mt-4 rounded-md border border-line p-4 text-center text-sm text-ink-2">
+          <Link href="/app" className="font-medium text-pine hover:underline">
+            Back to dashboard
+          </Link>
         </div>
       </div>
     );
@@ -405,192 +472,247 @@ export default function RepoPage() {
   const openPrCount = pullRequests.filter(
     (p) => p.status === "open" || p.status === "approved"
   ).length;
+  const effectiveOrgSlug = repo?.org_id ? orgSlug : null;
+  const ownerLabel =
+    effectiveOrgSlug ??
+    me?.user.email?.split("@")[0] ??
+    me?.user.displayName ??
+    "you";
 
   return (
-    <div className="space-y-6">
-      {/* Repo header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <Link
-            href="/app"
-            className="text-sm font-medium text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink"
-          >
-            All repositories
-          </Link>
-          <h1 className="title mt-2 flex flex-wrap items-center gap-2.5 text-2xl font-semibold text-ink sm:text-3xl">
-            <span className="font-mono">{repo?.slug ?? "repository"}</span>
-            {access && (
-              <span className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 font-mono text-[11px] font-medium text-ink-2">
-                <ShieldCheck size={12} className="text-pine" />
-                {access === "owner"
-                  ? "owner"
-                  : access === "share"
-                    ? "shared with you"
-                    : "org member"}
+    <div>
+      {/* GitHub-style repository header + UnderlineTabs */}
+      <div className="border-b border-line bg-surface">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-5 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 text-lg sm:text-xl">
+              <Lock size={16} className="shrink-0 text-ink-3" />
+              <div className="flex min-w-0 items-center gap-1">
+                <Link
+                  href="/app"
+                  className="truncate text-pine hover:underline"
+                >
+                  {ownerLabel}
+                </Link>
+                <span className="text-ink-3">/</span>
+                <span className="truncate font-semibold text-pine">
+                  {repo?.slug ?? "repository"}
+                </span>
+              </div>
+              <span className="rounded-full border border-line px-2 py-px text-xs font-medium text-ink-2">
+                Private
               </span>
-            )}
-          </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Encrypted on your device with AES-256-GCM. The server stores
-            ciphertext only.
-          </p>
-        </div>
-      </div>
+            </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
-        >
-          {error}
-        </p>
-      )}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {access && (
+                <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 font-mono text-xs font-medium text-ink-2">
+                  <ShieldCheck size={12} className="text-pine" />
+                  {access === "owner"
+                    ? "Owner"
+                    : access === "share"
+                      ? "Shared with you"
+                      : "Org member"}
+                </span>
+              )}
+              {repo && (
+                <button
+                  type="button"
+                  onClick={() => void copyCloneCommand()}
+                  className="press inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-canvas px-2.5 font-mono text-xs font-medium text-ink transition-colors hover:bg-surface-2"
+                >
+                  {copiedClone ? (
+                    <>
+                      <Check size={12} className="text-pine" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Terminal size={12} className="text-ink-3" />
+                      Clone
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
 
-      {access === "org" && !repoDek ? (
-        <div className="rounded-xl border border-line bg-surface p-6">
-          <h2 className="font-medium text-ink">
-            No key shared to your identity yet
-          </h2>
-          <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
-            You can see this repository as an organization member, but its
-            encryption key has not been shared to your identity. Decryption is
-            cryptographic, so ask the repository owner to wrap the key for you.
-            Revoking access removes future wraps; values already downloaded
-            cannot be un-copied.
+          <p className="mt-2 text-sm text-ink-2">
+            {repo && repo.name !== repo.slug
+              ? repo.name
+              : "Encrypted on your device with AES-256-GCM. The server stores ciphertext only."}
           </p>
-        </div>
-      ) : (
-        repo &&
-        repoDek && (
-          <>
-            {/* Navigation tabs */}
-            <div
+
+          {repo && repoDek && (
+            <nav
               role="tablist"
               aria-label="Repository sections"
-              className="flex gap-1 overflow-x-auto border-b border-line pb-px"
+              className="-mb-px mt-4 flex gap-1 overflow-x-auto"
             >
               {TABS.map((t) => {
                 if (t.key === "access" && access !== "owner") return null;
                 const Icon = t.icon;
                 const active = tab === t.key;
+                const badgeCount =
+                  t.key === "prs"
+                    ? openPrCount
+                    : t.key === "branches"
+                      ? branches.length
+                      : t.key === "commits"
+                        ? commits.length
+                        : 0;
                 return (
                   <button
                     key={t.key}
+                    type="button"
                     role="tab"
                     aria-selected={active}
                     onClick={() => {
                       setError(null);
                       setTab(t.key);
                     }}
-                    className={`relative inline-flex shrink-0 items-center gap-1.5 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                      active ? "text-ink" : "text-ink-2 hover:text-ink"
+                    className={`relative my-2 inline-flex shrink-0 items-center gap-2 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-surface-2 ${
+                      active
+                        ? "font-semibold text-ink"
+                        : "text-ink-2 hover:text-ink"
                     }`}
                   >
                     <Icon
-                      size={14}
-                      className={active ? "text-pine" : "text-ink-3"}
+                      size={16}
+                      className={active ? "text-ink" : "text-ink-3"}
                     />
                     {t.label}
-                    {t.key === "prs" && openPrCount > 0 && (
-                      <span className="tnum rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-ink">
-                        {openPrCount}
+                    {badgeCount > 0 && (
+                      <span className="tnum rounded-full bg-surface-2 px-1.5 py-px font-mono text-xs text-ink">
+                        {badgeCount}
                       </span>
                     )}
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute right-2 bottom-0 left-2 h-0.5 bg-ink"
+                        className="absolute inset-x-1 -bottom-2 h-0.5 rounded-full bg-pine"
                       />
                     )}
                   </button>
                 );
               })}
-            </div>
+            </nav>
+          )}
+        </div>
+      </div>
 
-            {tab === "variables" && (
-              <VariablesPanel
-                repoId={repo.id}
-                repoDek={repoDek}
-                branch={branch}
-                onBranchChange={setBranch}
-                branches={branches}
-                env={env}
-                onEnvChange={setEnv}
-                rows={rows}
-                onReload={reloadWorkspaceData}
-                onError={setError}
-              />
-            )}
+      <div className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-md border border-danger/30 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
+          >
+            {error}
+          </p>
+        )}
 
-            {tab === "branches" && (
-              <BranchesPanel
-                repoId={repo.id}
-                repoDek={repoDek}
-                access={access}
-                branches={branches}
-                activeBranch={branch}
-                onSelectCell={(b, e) => {
-                  setBranch(b);
-                  setEnv(e);
-                  setTab("variables");
-                }}
-                onReload={reloadWorkspaceData}
-                onError={setError}
-              />
-            )}
+        {access === "org" && !repoDek ? (
+          <div className="rounded-md border border-line bg-surface p-6">
+            <h2 className="font-medium text-ink">
+              No key shared to your identity yet
+            </h2>
+            <p className="mt-1.5 max-w-[60ch] text-sm leading-relaxed text-ink-2">
+              You can see this repository as an organization member, but its
+              encryption key has not been shared to your identity. Decryption
+              is cryptographic, so ask the repository owner to wrap the key for
+              you. Revoking access removes future wraps; values already
+              downloaded cannot be un-copied.
+            </p>
+          </div>
+        ) : (
+          repo &&
+          repoDek && (
+            <>
+              {tab === "variables" && (
+                <VariablesPanel
+                  repoId={repo.id}
+                  repoDek={repoDek}
+                  branch={branch}
+                  onBranchChange={setBranch}
+                  branches={branches}
+                  env={env}
+                  onEnvChange={setEnv}
+                  rows={rows}
+                  onReload={reloadWorkspaceData}
+                  onError={setError}
+                />
+              )}
 
-            {tab === "commits" && (
-              <CommitsPanel
-                repoId={repo.id}
-                commits={commits}
-                onReload={reloadWorkspaceData}
-                onError={setError}
-              />
-            )}
+              {tab === "branches" && (
+                <BranchesPanel
+                  repoId={repo.id}
+                  repoDek={repoDek}
+                  access={access}
+                  branches={branches}
+                  activeBranch={branch}
+                  onSelectCell={(b, e) => {
+                    setBranch(b);
+                    setEnv(e);
+                    setTab("variables");
+                  }}
+                  onReload={reloadWorkspaceData}
+                  onError={setError}
+                />
+              )}
 
-            {tab === "prs" && (
-              <PullRequestsPanel
-                repoId={repo.id}
-                repoDek={repoDek}
-                access={access}
-                branches={branches}
-                pullRequests={pullRequests}
-                onReload={reloadWorkspaceData}
-                onError={setError}
-              />
-            )}
+              {tab === "commits" && (
+                <CommitsPanel
+                  repoId={repo.id}
+                  commits={commits}
+                  onReload={reloadWorkspaceData}
+                  onError={setError}
+                />
+              )}
 
-            {tab === "access" && access === "owner" && (
-              <AccessPanel
-                repo={repo}
-                repoDek={repoDek}
-                meId={me?.user.id}
-                identityReady={identityReady}
-                shares={shares}
-                policies={policies}
-                onReloadShares={loadShares}
-                onReloadPolicies={async () => {
-                  await loadPolicies();
-                  await loadAudit();
-                }}
-                onError={setError}
-              />
-            )}
+              {tab === "prs" && (
+                <PullRequestsPanel
+                  repoId={repo.id}
+                  repoDek={repoDek}
+                  access={access}
+                  branches={branches}
+                  pullRequests={pullRequests}
+                  onReload={reloadWorkspaceData}
+                  onError={setError}
+                />
+              )}
 
-            {tab === "audit" && <AuditPanel events={auditEvents} />}
+              {tab === "access" && access === "owner" && (
+                <AccessPanel
+                  repo={repo}
+                  repoDek={repoDek}
+                  meId={me?.user.id}
+                  identityReady={identityReady}
+                  shares={shares}
+                  policies={policies}
+                  onReloadShares={loadShares}
+                  onReloadPolicies={async () => {
+                    await loadPolicies();
+                    await loadAudit();
+                  }}
+                  onError={setError}
+                />
+              )}
 
-            {tab === "settings" && (
-              <SettingsPanel
-                repo={repo}
-                access={access}
-                branch={branch}
-                env={env}
-                onError={setError}
-              />
-            )}
-          </>
-        )
-      )}
+              {tab === "audit" && <AuditPanel events={auditEvents} />}
+
+              {tab === "settings" && (
+                <SettingsPanel
+                  repo={repo}
+                  access={access}
+                  branch={branch}
+                  env={env}
+                  onError={setError}
+                />
+              )}
+            </>
+          )
+        )}
+      </div>
     </div>
   );
 }

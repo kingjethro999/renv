@@ -81,6 +81,7 @@ export async function POST(
           repoId: id,
           branch: target.branch,
           environment: target.environment,
+          filePath: ch.filePath,
           name: ch.name,
         });
         rollbackChanges.push({

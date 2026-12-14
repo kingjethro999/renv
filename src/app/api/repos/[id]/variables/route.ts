@@ -149,7 +149,7 @@ export async function POST(
       throw new HttpError("Denied by repository IAM policy.", 403);
     }
 
-    const prev = getVariable(id, branch, environment, name);
+    const prev = getVariable(id, branch, environment, name, filePath);
     const row = upsertVariable({
       repoId: id,
       branch,
@@ -209,7 +209,14 @@ export async function DELETE(
       typeof body.environment === "string"
         ? body.environment
         : "development";
+    const filePath =
+      typeof body.filePath === "string" && body.filePath.trim().length > 0
+        ? body.filePath.trim()
+        : ".env";
     const name = body.name;
+    if (!FILE_PATH_RE.test(filePath) || filePath.includes("..")) {
+      throw new HttpError("Invalid file path.", 400);
+    }
     if (typeof name !== "string" || !NAME_RE.test(name)) {
       throw new HttpError("Invalid variable name.", 400);
     }
@@ -241,8 +248,14 @@ export async function DELETE(
       throw new HttpError("Denied by repository IAM policy.", 403);
     }
 
-    const prev = getVariable(id, branch, environment, name);
-    const removed = deleteVariable({ repoId: id, branch, environment, name });
+    const prev = getVariable(id, branch, environment, name, filePath);
+    const removed = deleteVariable({
+      repoId: id,
+      branch,
+      environment,
+      filePath,
+      name,
+    });
     if (!removed) throw new HttpError("Variable not found.", 404);
 
     createCommit({

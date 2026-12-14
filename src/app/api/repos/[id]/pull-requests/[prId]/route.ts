@@ -83,12 +83,19 @@ export async function PATCH(
       const changes = JSON.parse(pr.changes_json) as CommitChange[];
       const recorded: CommitChange[] = [];
       for (const ch of changes) {
-        const prev = getVariable(id, pr.target_branch, pr.environment, ch.name);
+        const prev = getVariable(
+          id,
+          pr.target_branch,
+          pr.environment,
+          ch.name,
+          ch.filePath
+        );
         if (ch.action === "delete") {
           deleteVariable({
             repoId: id,
             branch: pr.target_branch,
             environment: pr.environment,
+            filePath: ch.filePath,
             name: ch.name,
           });
           recorded.push({

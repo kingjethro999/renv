@@ -13,6 +13,7 @@ import {
   LogOut,
   Plus,
   Search,
+  Settings,
   Terminal,
 } from "lucide-react";
 import Link from "next/link";
@@ -56,6 +57,7 @@ function contextTitle(pathname: string): string {
   if (pathname.startsWith("/app/repos")) return "Repositories";
   if (pathname.startsWith("/app/orgs")) return "Organization";
   if (pathname.startsWith("/app/cli-auth")) return "Authorize CLI";
+  if (pathname.startsWith("/app/settings")) return "Settings";
   return "Workspace";
 }
 
@@ -225,6 +227,13 @@ export function AppHeader({ email, displayName }: AppHeaderProps) {
         label: "Authorize CLI device",
         sublabel: "Approve a pending RENV-XXXX terminal code",
         href: "/app/cli-auth",
+      },
+      {
+        key: "act-settings",
+        group: "Actions",
+        label: "Account settings",
+        sublabel: "Profile, vault passphrase rotation, and active sessions",
+        href: "/app/settings",
       },
       {
         key: "act-cli-docs",
@@ -427,6 +436,15 @@ export function AppHeader({ email, displayName }: AppHeaderProps) {
                       Authorize CLI
                     </Link>
                     <Link
+                      href="/app/settings"
+                      role="menuitem"
+                      onClick={closeMenus}
+                      className="flex items-center gap-2.5 px-3.5 py-1.5 text-sm text-ink transition-colors hover:bg-surface-2"
+                    >
+                      <Settings size={15} className="text-ink-3" />
+                      Settings
+                    </Link>
+                    <Link
                       href="/cli"
                       role="menuitem"
                       onClick={closeMenus}
@@ -491,6 +509,12 @@ export function AppHeader({ email, displayName }: AppHeaderProps) {
                 label: "Authorize CLI",
                 icon: Terminal,
                 active: pathname.startsWith("/app/cli-auth"),
+              },
+              {
+                href: "/app/settings",
+                label: "Settings",
+                icon: Settings,
+                active: pathname.startsWith("/app/settings"),
               },
             ].map((tab) => {
               const Icon = tab.icon;
